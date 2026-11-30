@@ -66,7 +66,7 @@ bash scripts/test_docker.sh          # builds the image, runs all tests with no 
 python3 scripts/check_context.py     # checks indexes, plans, links and secrets
 ```
 
-Run committed plans with [ralph-looper](https://github.com/dullroar/ralph-looper). See the [local guide](./docs/ralph-looper.md). The [plan](./plans/sharpen-mcp/plan.md) and [catalog](./plans/sharpen-mcp/catalog.md) show how the tools were chosen.
+Run committed plans with [ralph-looper](https://github.com/dullroar/ralph-looper). See the [local guide](./docs/ralph-looper.md). The [plan](./plans/archive/sharpen-mcp/plan.md) and [catalog](./plans/archive/sharpen-mcp/catalog.md) show how the tools were chosen.
 
 ## License
 
