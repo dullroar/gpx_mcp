@@ -1,6 +1,6 @@
 # Agent contract
 
-This repository is `gpx_mcp`. It will provide a FastMCP interface for local GPX analysis and CSV exports.
+This repository is `gpx_mcp`. It provides a FastMCP interface for local GPX analysis and CSV exports.
 
 Before changing this repository's structure, read [repo-template](https://github.com/dullroar/repo-template) and [ralph-looper](https://github.com/dullroar/ralph-looper). Account for their layout, plan format, indexes, worktrees, and validation commands.
 
