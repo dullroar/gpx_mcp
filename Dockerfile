@@ -19,6 +19,7 @@ COPY server.py ./
 COPY gpx_tools ./gpx_tools
 COPY tests ./tests
 COPY scripts/snapshot_schemas.py ./scripts/snapshot_schemas.py
+COPY scripts/plan_preflight.py ./scripts/plan_preflight.py
 USER gpx
 
 CMD ["python", "server.py"]
