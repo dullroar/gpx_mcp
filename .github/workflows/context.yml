@@ -10,6 +10,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check indexes, plans, links and secrets
         run: python3 scripts/check_context.py
+      - name: Check all plans with the plan preflight
+        run: python3 scripts/plan_preflight.py --all
   docker:
     runs-on: ubuntu-latest
     steps:
