@@ -23,6 +23,8 @@ Read the list. Run only the scripts whose "Run me when" line matches your task.
   Run me when: I created or changed a plan or a step, and before a plan loop starts.
 * [ctx_common.py](./ctx_common.py)
   Run me when: never directly. Other scripts in this folder import it.
+* [plan_preflight.py](./plan_preflight.py)
+  Run me when: I wrote or changed a plan, before its first run, and in CI.
 * [prit-01-check.sh](./prit-01-check.sh)
   Run me when: the user says "PR it" or runs /prit, as the first step, and again after you commit, discard or stash.
 * [prit-02-push.sh](./prit-02-push.sh)
