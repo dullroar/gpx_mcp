@@ -57,16 +57,18 @@ def test_kind_filter_does_not_mix(client):
 
 
 def test_aggregate_denominators(client):
-    _, res = client.call("aggregate_gpx", {"paths": ["track.gpx", "route.gpx"], "object_kind": "track",
-                                           "distance_unit": "m"})
-    a = res["aggregate"]
+    _, results = client.run([
+        ("aggregate_gpx", {"paths": ["track.gpx", "route.gpx"], "object_kind": "track", "distance_unit": "m"}),
+        ("aggregate_gpx", {"paths": ["track.gpx", "route.gpx", "timed.gpx"], "object_kind": "route"}),
+        ("aggregate_gpx", {"paths": ["badcoord.gpx", "track.gpx"], "object_kind": "track"}),
+    ])
+    (_, tracks), (_, routes), (_, partial) = results
+    a = tracks["aggregate"]
     assert a["object_count"] == 1
     assert a["elevation_sample_count"] == 3 and a["elevation_missing_count"] == 1
     assert a["elevation_mean_m"] == pytest.approx((100 + 110 + 50) / 3, abs=0.1)  # missing excluded from denominator
-    _, res = client.call("aggregate_gpx", {"paths": ["track.gpx", "route.gpx", "timed.gpx"], "object_kind": "route"})
-    assert res["aggregate"]["object_count"] == 1
-    _, res = client.call("aggregate_gpx", {"paths": ["badcoord.gpx", "track.gpx"], "object_kind": "track"})
-    assert res["files"][0]["ok"] is False and res["aggregate"]["object_count"] == 1
+    assert routes["aggregate"]["object_count"] == 1
+    assert partial["files"][0]["ok"] is False and partial["aggregate"]["object_count"] == 1
 
 
 def test_export_summary_csv(client, work):
@@ -163,15 +165,18 @@ def test_export_elevation_profile(client, work):
 
 
 def test_summarize_timing_policy(client):
-    _, res = client.call("summarize_timing", {"paths": ["timed.gpx"]})
+    _, results = client.run([
+        ("summarize_timing", {"paths": ["timed.gpx"]}),
+        ("summarize_timing", {"paths": ["timed.gpx"], "max_speed_mps": 100, "max_gap_s": 86400}),
+    ])
+    (_, res), (_, relaxed) = results
     o = res["files"][0]["objects"][0]
     assert o["moving_s"] == 60.0 and o["stopped_s"] == 60.0
     assert o["gap_legs"] == 1 and o["gap_s"] == 3600.0
     assert o["outlier_legs"] == 1
     assert o["elapsed_s"] == 3730.0
     assert res["policy"]["max_gap_s"] == 600.0
-    _, res = client.call("summarize_timing", {"paths": ["timed.gpx"], "max_speed_mps": 100, "max_gap_s": 86400})
-    o = res["files"][0]["objects"][0]
+    o = relaxed["files"][0]["objects"][0]
     assert o["gap_legs"] == 0 and o["outlier_legs"] == 1  # 5500 m/s still exceeds the 100 m/s cap
 
 
@@ -182,14 +187,17 @@ def test_summarize_timing_untimed(client):
 
 
 def test_compare_gpx(client):
-    _, res = client.call("compare_gpx", {"path_a": "route.gpx", "path_b": "track.gpx", "object_kind": "track"})
+    _, results = client.run([
+        ("compare_gpx", {"path_a": "route.gpx", "path_b": "track.gpx", "object_kind": "track"}),
+        ("compare_gpx", {"path_a": "track.gpx", "path_b": "track.gpx"}),
+        ("compare_gpx", {"path_a": "*.gpx", "path_b": "track.gpx"}),
+    ])
+    (_, res), (_, identical), (err, text) = results
     assert res["a"]["objects"] == 0
     assert any("no tracks" in n for n in res["comparability_notes"])
     assert any("missing elevation" in n for n in res["comparability_notes"])
     assert any("other kind" in n for n in res["comparability_notes"])
-    _, res = client.call("compare_gpx", {"path_a": "track.gpx", "path_b": "track.gpx"})
-    assert set(res["delta_b_minus_a"].values()) == {0}
-    err, text = client.call("compare_gpx", {"path_a": "*.gpx", "path_b": "track.gpx"})
+    assert set(identical["delta_b_minus_a"].values()) == {0}
     assert err and errors.INVALID_INPUT in text
 
 
