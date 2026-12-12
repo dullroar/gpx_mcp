@@ -1,13 +1,13 @@
 ---
 id: 01-baseline
-status: pending
+status: done
 depends_on: []
 touches:
   - "plans/test-ci-coverage/records/baseline.md"
 lane: none
 gate: "test -s plans/test-ci-coverage/records/baseline.md && python3 scripts/plan_preflight.py --all"
 requirements: [R1]
-evidence: ""
+evidence: "Exact 6976051: three native and three read-only Docker runs passed 60 tests and 23 subtests, with 12 expected tools in separate Docker stdio discovery. Hosted check and docker passed at exact main. Synthetic profiling measured 56 stdio sessions and 54 tool calls; inclusive loader time 0.034 seconds across 65 loads. Independent within-test sessions are the highest measured eligible repeat."
 ---
 
 # Measure the complete current gate
