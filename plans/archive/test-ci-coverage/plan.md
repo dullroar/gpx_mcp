@@ -10,7 +10,7 @@ Reduce repeated parsing, fixture construction and equivalent assertions where th
 
 Default branch `main`. These entries come from the tracked tree. Confirm branch protection, exact checks, timings and the complete local inventory in step 01.
 
-- [.github/workflows/context.yml](../../.github/workflows/context.yml) runs on pull_request, push with jobs check, docker. Entry points include `python3 scripts/check_context.py`, `python3 scripts/plan_preflight.py --all`, `bash scripts/test_docker.sh`.
+- [.github/workflows/context.yml](../../../.github/workflows/context.yml) runs on pull_request, push with jobs check, docker. Entry points include `python3 scripts/check_context.py`, `python3 scripts/plan_preflight.py --all`, `bash scripts/test_docker.sh`.
 
 Trace `gpx_tools/loader.py` into measure and export calls. Count parses of the same fixture in `tests/test_workflows.py` and `tests/test_tool_contract.py`. Investigate a run-scoped parsed GPX object for shared read-only analysis and use fresh output per export. Compare summary, aggregate and CSV metric assertions by units and object kind.
 

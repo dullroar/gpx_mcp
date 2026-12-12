@@ -26,7 +26,7 @@ Every paired run passed 60 tests and 23 subtests, with no skips reported. Each s
 
 ## Supplemental native run
 
-The candidate passed 60 tests and 23 subtests in 20.84 s (21.10 s wall) in the isolated native environment. Three earlier baseline suite times were 20.82, 20.82 and 21.28 s. This single candidate run confirms native behavior and provides no paired native timing estimate.
+The candidate passed 60 tests and 23 subtests in 18.61 s (18.85 s wall) in the isolated native environment. Three earlier baseline suite times were 20.82, 20.82 and 21.28 s. This single candidate run confirms native behavior and provides no paired native timing estimate.
 
 ## Independent review
 
