@@ -13,6 +13,12 @@ Before changing this repository's structure, read [repo-template](https://github
 4. **Do not push, publish or force-push** without authorization from the user. When the user says "PR it" or runs `/prit`, that is authorization to push the current branch, open a PR, merge it and delete the merged branch (see `docs/prit.md`). It does not cover other branches, force-push or a new remote.
 5. User instructions come first. If sources conflict, use this order: user, this file, the named plan, `docs/`, `memory/`, code and tests, old notes.
 
+<!-- BEGIN SHARED IMPLEMENTATION RULE -->
+## Implementation rule
+
+Before planning or changing code, confirm the need and trace the callers and data. Choose a solution in this order: existing repository code, standard library or platform features, installed dependencies, then a small complete implementation. Justify each new dependency, abstraction or option with a current requirement. Remove obsolete code when the contract permits it. Preserve security, accessibility, validation, error handling, correctness and effective tests.
+<!-- END SHARED IMPLEMENTATION RULE -->
+
 ## Directory structure
 
 Every repository has these directories. Add other directories when the project needs them.
@@ -67,6 +73,8 @@ Every repository has these directories. Add other directories when the project n
 ### Generated indexes
 
 Run `python3 scripts/build_indexes.py` after any change to a memory, a plan or a script. CI runs the same script with `--check` and fails if an index is stale. Run `python3 scripts/check_context.py` to run all checks.
+
+See [test and CI maintenance](./memory/test-ci-coverage.md) before changing tests or their gates.
 
 ## Validation
 
