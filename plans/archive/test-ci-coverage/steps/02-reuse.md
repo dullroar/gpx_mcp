@@ -1,6 +1,6 @@
 ---
 id: 02-reuse
-status: pending
+status: done
 depends_on: [01-baseline]
 touches:
   - "plans/test-ci-coverage/records/assertions.md"
@@ -14,7 +14,7 @@ touches:
 lane: none
 gate: "test -s plans/test-ci-coverage/records/assertions.md && test -s plans/test-ci-coverage/records/reuse.md && python3 scripts/plan_preflight.py --all"
 requirements: [R2]
-evidence: ""
+evidence: "Grouped three tests from eight sessions to three; eight ordered requests and 13 loads, scans, parses and coordinate checks preserved. Focused median 3.34 to 1.54 seconds across three pairs. Retained assertions detected three scratch mutations. Stock Docker passed 60 tests, 23 subtests and 12-tool stdio smoke; whole-gate timing remains for step 04."
 ---
 
 # Reuse metadata and consolidate equivalent assertions

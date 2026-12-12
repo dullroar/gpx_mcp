@@ -15,6 +15,7 @@ Read the list. Open only the files whose "Read me when" line matches your task.
 
 <!-- BEGIN GENERATED INDEX -->
 
-<!-- Nothing to list yet. -->
+* [test-ci-coverage.md](./test-ci-coverage.md)
+  Read me when: you change GPX tests, fixtures, assertions, or CI gates.
 
 <!-- END GENERATED INDEX -->

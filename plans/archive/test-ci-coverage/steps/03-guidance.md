@@ -1,6 +1,6 @@
 ---
 id: 03-guidance
-status: pending
+status: done
 depends_on: [02-reuse]
 touches:
   - "AGENTS.md"
@@ -13,7 +13,7 @@ touches:
 lane: none
 gate: "test -s plans/test-ci-coverage/records/review.md && cmp .agents/skills/review/SKILL.md .claude/skills/review/SKILL.md && python3 scripts/plan_preflight.py --all"
 requirements: [R3]
-evidence: ""
+evidence: "Fresh read-only Terra review of 99654f4 found no material issues. Eight ordered requests and all assertions preserved, separate request validation and stdio discovery unchanged. Matched review skills, context and preflight passed; exact full timing and host checks proceed in step 04."
 ---
 
 # Write maintenance rules and review the candidate

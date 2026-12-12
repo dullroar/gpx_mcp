@@ -68,6 +68,10 @@ python3 scripts/check_context.py     # checks indexes, plans, links and secrets
 
 Run committed plans with [ralph-looper](https://github.com/dullroar/ralph-looper). See the [local guide](./docs/ralph-looper.md). The [plan](./plans/archive/sharpen-mcp/plan.md) and [catalog](./plans/archive/sharpen-mcp/catalog.md) show how the tools were chosen.
 
+## Acknowledgment
+
+Some ideas here were taken from [Ponytail](https://github.com/DietrichGebert/ponytail) with great gratitude.
+
 ## License
 
 MIT. See [LICENSE](./LICENSE).
