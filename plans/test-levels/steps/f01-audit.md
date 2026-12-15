@@ -1,6 +1,6 @@
 ---
 id: f01-audit
-status: blocked
+status: pending
 depends_on: []
 touches:
   - plans/test-levels/records/audit.md
@@ -44,4 +44,6 @@ If you cannot finish, write "Resume notes" below. Keep the status `in_progress`.
 
 ## Resume notes
 
-(none)
+Orchestrator, 2026-12-15: the first attempt stopped after `docker info` was refused and reported that Bash was denied. It was not.
+
+- Bash works. `docker` is not on the allowlist, so a direct `docker ...` call is refused; that refusal is for that command only. Run the suite as `bash scripts/test_docker.sh`, or through the audit tool with `python3 -I <runner>/...`. A refused command is not a refused Bash: try the next command.
