@@ -14,7 +14,7 @@ requirements: [R2]
 gate: test -s test-levels.toml && python3 tests/test_levels_parity.py && grep -q '^exclusive = true' test-levels.toml && grep -q '^result: pass$' plans/test-levels/records/audit.md && grep -q '^ids-equal: yes$' plans/test-levels/records/audit.md && grep -q '^validator: ok$' plans/test-levels/records/declare.md && grep -q '^full-level: passed$' plans/test-levels/records/declare.md && (grep -q '^ids-equal-to-audit: yes$' plans/test-levels/records/declare.md || (grep -q '^ids: none$' plans/test-levels/records/declare.md && grep -q '^ids-reason: .' plans/test-levels/records/declare.md)) && grep -q '^verdict: fresh$' plans/test-levels/records/declare.md && grep -Eq '^runner-commit: [0-9a-f]{40}$' plans/test-levels/records/declare.md && grep -q '^regression: ' plans/test-levels/records/declare.md && (test ! -f scripts/build_indexes.py || python3 scripts/build_indexes.py --check) && python3 scripts/plan_preflight.py plans/test-levels && (test ! -f scripts/check_context.py || python3 scripts/check_context.py) && git diff --check
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "gate command passed 2026-12-15 (worker run; driver verifies again)"
 ---
 
 # Declare the levels, fix the report if needed and check the head
@@ -56,4 +56,15 @@ If you cannot finish, write "Resume notes" below. Keep the status `in_progress`.
 
 ## Resume notes
 
-(none)
+Worker, 2026-12-15: done. Revision checked: `181e3ff8e8f9c482a71c825b7a8a72213a2938b0` (commits `648e819` and `181e3ff`).
+
+Commands run, all passed:
+
+- `python3 -I <runner>/lib/levels.py validate test-levels.toml`: `levels: ok`.
+- `python3 tests/test_levels_parity.py`: `levels parity: ok`.
+- `python3 -I <runner>/plans/test-scheduling/pilot/audit.py --target . --suite-cmd "bash scripts/test_docker.sh" --ids pytest-verbose ...`: `audit pass` (38.5, 43.0, 40.1 s; 60 IDs each).
+- `python3 -I <runner>/lib/checkpoint.py check . test-levels <scratch>/rt/test-levels <head> --level full`: `CHECK PASSED` (41.2 s).
+- `python3 -I <runner>/lib/suite_ids.py compare <audit IDs> <check IDs>`: `equal: 60 IDs before, 60 IDs after`.
+- `python3 -I <runner>/lib/evidence.py status . test-levels <scratch>/rt/test-levels`: `verdict fresh`.
+
+Skipped: hosted CI on the exact head (not run here; risk: a host and CI difference; next: the PR workflow). Host pytest run (no `pytest` on the host; the regression level has only context checks).
