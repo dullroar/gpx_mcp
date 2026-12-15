@@ -10,7 +10,7 @@ IMAGE="${GPX_MCP_IMAGE:-gpx-mcp-test}"
 docker build -q -t "$IMAGE" .
 
 echo "== pytest in container (no network) =="
-docker run --rm --network none --read-only --tmpfs /tmp "$IMAGE" python -m pytest -q -p no:cacheprovider tests
+docker run --rm --network none --read-only --tmpfs /tmp "$IMAGE" python -m pytest -v -p no:cacheprovider tests
 
 echo "== stdio discovery in container =="
 docker run --rm -i --network none --read-only --tmpfs /tmp "$IMAGE" python - <<'PY'
