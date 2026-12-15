@@ -1,6 +1,6 @@
 ---
 id: f01-audit
-status: pending
+status: blocked
 depends_on: []
 touches:
   - plans/test-levels/records/audit.md
