@@ -1,0 +1,39 @@
+schema_version = 1
+
+# Host-side checks. They need no Docker and run in under one second.
+[levels.regression]
+commands = [
+  "python3 scripts/check_context.py",
+  "python3 scripts/plan_preflight.py --all",
+]
+timeout_minutes = 10
+
+# The same commands as the hosted workflow. The Docker suite builds an image.
+[levels.full]
+commands = [
+  "python3 scripts/check_context.py",
+  "python3 scripts/plan_preflight.py --all",
+  "bash scripts/test_docker.sh",
+]
+timeout_minutes = 30
+exclusive = true
+ids = "pytest-verbose"
+ci_workflow = ".github/workflows/context.yml"
+ci_only = []
+
+[[escalate]]
+reason = "shared fixtures and test configuration"
+paths = ["tests/fixtures/**", "tests/conftest.py", "tests/schemas.json"]
+level = "full"
+compare_ids = true
+
+[[escalate]]
+reason = "test discovery and the files that build the test image"
+paths = ["scripts/test_docker.sh", "Dockerfile", ".dockerignore", "requirements.txt", "requirements-dev.txt"]
+level = "full"
+compare_ids = true
+
+[[escalate]]
+reason = "security controls: path checks, XML scan and secret scan"
+paths = ["gpx_tools/paths.py", "gpx_tools/loader.py", "scripts/scan_secrets.py", ".github/workflows/**"]
+level = "full"
