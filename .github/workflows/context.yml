@@ -7,7 +7,7 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Check indexes, plans, links and secrets
         run: python3 scripts/check_context.py
       - name: Check all plans with the plan preflight
@@ -15,6 +15,6 @@ jobs:
   docker:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build the image and run the tests with no network
         run: bash scripts/test_docker.sh
