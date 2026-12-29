@@ -68,7 +68,7 @@ All probes ran with gpxpy 1.6.2 on synthetic files and on a real 30-file trip fo
 
 ## CSV contract
 
-UTF-8 without BOM. Comma separator. CRLF line ends. The header row is always first. Column order is fixed for each schema name (`summary.v1`, `points.v1`, `waypoints.v1`, `segments.v1`, `profile.v1`, `laps.v1`) and the unit sits in the column name. Empty cell means missing. Free text that starts with `=`, `+`, `-`, `@`, tab or CR gets a leading apostrophe. Output is staged in a temp file and published by atomic replace. An existing file is a `conflict` unless `overwrite` is true. Repeat calls with the same input give identical bytes in this implementation. That is a property of project code, not of gpxpy.
+UTF-8 without BOM. Comma separator. CRLF line ends. The header row is always first. Column order is fixed for each schema name (`summary.v1`, `points.v1`, `waypoints.v1`, `segments.v1`, `profile.v1`, `laps.v1`) and the unit sits in the column name. Empty cell means missing. Free text that starts with `=`, `+`, `-`, `@`, tab or CR gets a leading apostrophe. Output is staged in a temp file. Publication is atomic and prevents replacement unless requested. On a name collision across input roots, the server prefixes display names with a root number to preserve all rows. An existing file is a `conflict` unless `overwrite` is true. Repeat calls with the same input give identical bytes in this implementation. That is a property of project code, not of gpxpy.
 
 ## Unsupported cases
 

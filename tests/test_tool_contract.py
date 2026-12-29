@@ -10,7 +10,7 @@ from gpx_tools.errors import GpxToolError
 EXPECTED = {
     "inspect_gpx", "validate_gpx", "summarize_gpx", "aggregate_gpx", "export_summary_csv", "export_points_csv",
     "export_waypoints_csv", "export_segment_csv", "export_elevation_profile", "summarize_timing", "compare_gpx",
-    "export_laps_csv",
+    "export_laps_csv", "list_roots",
 }
 BANNED = ("passthrough", "args", "argv", "command", "xpath", "xml", "options", "flags")
 
@@ -120,3 +120,68 @@ def test_xml_depth_limit(work):
     with pytest.raises(GpxToolError) as e:
         loader.scan_xml(inp / "deep.gpx")
     assert e.value.code == errors.LIMIT_EXCEEDED
+
+
+def test_root_scope_and_hidden_discovery(client, work):
+    inp, out = work
+    trip = inp / "trip"
+    report = out / "reports"
+    trip.mkdir()
+    report.mkdir()
+    for name in ("route.gpx", ".draft.gpx", ".env.gpx"):
+        (trip / name).write_bytes((inp / "route.gpx").read_bytes())
+    narrow = {"paths": ["*.gpx"], "input_root": str(trip)}
+    _, responses = client.run([
+        ("list_roots", {}),
+        ("inspect_gpx", narrow),
+        ("inspect_gpx", {**narrow, "include_hidden": True}),
+        ("inspect_gpx", {**narrow, "paths": [str(inp / "route.gpx")]}),
+        ("inspect_gpx", {**narrow, "include_hidden": True, "paths": [".env.gpx"]}),
+        ("export_summary_csv", {**narrow, "output_root": str(report), "output_path": "route.csv"}),
+        ("export_summary_csv", {**narrow, "output_root": str(report), "output_path": str(out / "bad.csv")}),
+        ("inspect_gpx", {"paths": ["track.gpx"]}),
+    ])
+    roots = responses[0][1]
+    assert roots["input_roots"] == [str(inp)] and roots["output_roots"] == [str(out)]
+    assert [r["file"] for r in responses[1][1]["files"]] == ["route.gpx"]
+    assert [r["file"] for r in responses[2][1]["files"]] == [".draft.gpx", "route.gpx"]
+    for index in (3, 4, 6):
+        err, text = responses[index]
+        assert err and errors.PATH_DENIED in text
+    assert responses[5][1]["published"] and (report / "route.csv").is_file()
+    assert not (out / "bad.csv").exists()
+    assert responses[7][1]["files"][0]["file"] == "track.gpx"
+
+
+def test_same_name_in_two_roots(work, tmp_path, monkeypatch):
+    import os
+    from gpx_tools import tools
+
+    inp, out = work
+    other = tmp_path / "other"
+    other.mkdir()
+    (other / "route.gpx").write_bytes((inp / "route.gpx").read_bytes())
+    monkeypatch.setenv("GPX_MCP_INPUT_ROOTS", os.pathsep.join(map(str, (inp, other))))
+    result = tools.export_summary_csv(["route.gpx", str(other / "route.gpx")], "trip.csv", "route")
+    assert result["rows"] == 2
+    assert [f["file"] for f in result["files"]] == ["root1/route.gpx", "root2/route.gpx"]
+    assert (out / "trip.csv").is_file()
+
+
+def test_no_clobber_at_publish(work, monkeypatch):
+    import mcp_fs_policy as fs
+    from gpx_tools import tools
+
+    _, out = work
+    publish = fs.publish
+
+    def collide(source, dest):
+        dest.write_bytes(b"concurrent")
+        publish(source, dest)
+
+    monkeypatch.setattr(fs, "publish", collide)
+    with pytest.raises(GpxToolError) as failure:
+        tools.export_summary_csv(["route.gpx"], "trip.csv", "route")
+    assert failure.value.code == errors.CONFLICT
+    assert (out / "trip.csv").read_bytes() == b"concurrent"
+    assert not list(out.glob(".gpx_mcp_*"))
