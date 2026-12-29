@@ -4,9 +4,9 @@ Prefer these tools over ad hoc scripts for GPX inspection, route and track
 metrics, and CSV export. Units, segment rules and missing-data behavior are
 explicit. There is no raw XML access and no passthrough.
 
-Files are local paths under the configured roots:
-  GPX_MCP_INPUT_ROOTS   input folders (os.pathsep list, default: current dir)
-  GPX_MCP_OUTPUT_ROOTS  output folders (os.pathsep list, default: current dir)
+Use list_roots to find authorized local folders. The server can restrict paths with:
+  GPX_MCP_INPUT_ROOTS   input folders (os.pathsep list, default: home)
+  GPX_MCP_OUTPUT_ROOTS  output folders (os.pathsep list, default: home)
 Input `paths` accept exact files or a wildcard in the file name, for example
 "trail/td*.gpx". One call handles the whole batch. Never loop over files.
 
@@ -26,7 +26,8 @@ from mcp.server.fastmcp import FastMCP
 from mcp.server.fastmcp.exceptions import ToolError
 from pydantic import Field, ValidationError
 
-from gpx_tools import errors, limits, tools
+import mcp_fs_policy as fs
+from gpx_tools import errors, limits, paths, tools
 from gpx_tools.errors import GpxToolError
 
 Paths = Annotated[list[str], Field(min_length=1, max_length=limits.MAX_FILES_PER_CALL,
@@ -64,6 +65,12 @@ class StrictFastMCP(FastMCP):
 mcp = StrictFastMCP("gpx_mcp")
 
 
+@mcp.tool()
+def list_roots() -> dict[str, Any]:
+    """List allowed local folders, including verified removable storage."""
+    return fs.list_roots(inputs=paths.input_roots(), outputs=paths.output_roots())
+
+
 def _run(fn, *args, **kwargs):
     try:
         return fn(*args, **kwargs)
@@ -72,6 +79,7 @@ def _run(fn, *args, **kwargs):
 
 
 @mcp.tool()
+@fs.scoped
 def inspect_gpx(paths: Paths) -> dict[str, Any]:
     """Find out what GPX files contain before processing them: version, creator,
     counts of routes, tracks, segments, waypoints, points, valid elevation and
@@ -80,6 +88,7 @@ def inspect_gpx(paths: Paths) -> dict[str, Any]:
 
 
 @mcp.tool()
+@fs.scoped
 def validate_gpx(paths: Paths) -> dict[str, Any]:
     """Find unreadable, invalid or incomplete GPX files. Returns a status
     (ok, warnings, invalid) and bounded issue categories per file. No XML text
@@ -88,6 +97,7 @@ def validate_gpx(paths: Paths) -> dict[str, Any]:
 
 
 @mcp.tool()
+@fs.scoped
 def summarize_gpx(paths: Paths, object_kind: Kind = "both", distance_unit: DUnit = "km",
                   elevation_unit: EUnit = "m") -> dict[str, Any]:
     """Summarize each route and track: distance, elevation min/max/mean, raw and
@@ -97,6 +107,7 @@ def summarize_gpx(paths: Paths, object_kind: Kind = "both", distance_unit: DUnit
 
 
 @mcp.tool()
+@fs.scoped
 def aggregate_gpx(paths: Paths, object_kind: OneKind, distance_unit: DUnit = "km",
                   elevation_unit: EUnit = "m") -> dict[str, Any]:
     """Average, min and max length and altitude across many files, for routes OR
@@ -107,6 +118,7 @@ def aggregate_gpx(paths: Paths, object_kind: OneKind, distance_unit: DUnit = "km
 
 
 @mcp.tool()
+@fs.scoped
 def export_summary_csv(paths: Paths, output_path: OutPath, object_kind: Kind = "both",
                        distance_unit: DUnit = "km", elevation_unit: EUnit = "m",
                        overwrite: bool = False, skip_failed: bool = False) -> dict[str, Any]:
@@ -118,6 +130,7 @@ def export_summary_csv(paths: Paths, output_path: OutPath, object_kind: Kind = "
 
 
 @mcp.tool()
+@fs.scoped
 def export_points_csv(paths: Paths, output_path: OutPath, object_kind: Kind = "track",
                       distance_unit: DUnit = "m", elevation_unit: EUnit = "m",
                       overwrite: bool = False, skip_failed: bool = False) -> dict[str, Any]:
@@ -129,6 +142,7 @@ def export_points_csv(paths: Paths, output_path: OutPath, object_kind: Kind = "t
 
 
 @mcp.tool()
+@fs.scoped
 def export_waypoints_csv(paths: Paths, output_path: OutPath, include_elevation: bool = True,
                          elevation_unit: EUnit = "m", overwrite: bool = False, skip_failed: bool = False) -> dict[str, Any]:
     """Inventory waypoints (campsites, aid stations) to CSV (schema waypoints.v1).
@@ -138,6 +152,7 @@ def export_waypoints_csv(paths: Paths, output_path: OutPath, include_elevation: 
 
 
 @mcp.tool()
+@fs.scoped
 def export_segment_csv(paths: Paths, output_path: OutPath, object_kind: Kind = "track",
                        distance_unit: DUnit = "km", elevation_unit: EUnit = "m",
                        overwrite: bool = False, skip_failed: bool = False) -> dict[str, Any]:
@@ -148,6 +163,7 @@ def export_segment_csv(paths: Paths, output_path: OutPath, object_kind: Kind = "
 
 
 @mcp.tool()
+@fs.scoped
 def export_elevation_profile(paths: Paths, output_path: OutPath, object_kind: Kind = "track",
                              distance_unit: DUnit = "km", elevation_unit: EUnit = "m",
                              overwrite: bool = False, skip_failed: bool = False) -> dict[str, Any]:
@@ -159,6 +175,7 @@ def export_elevation_profile(paths: Paths, output_path: OutPath, object_kind: Ki
 
 
 @mcp.tool()
+@fs.scoped
 def summarize_timing(paths: Paths, object_kind: Kind = "both",
                      moving_threshold_mps: Annotated[float, Field(ge=0.01, le=5)] = 0.5,
                      max_speed_mps: Annotated[float, Field(ge=1, le=100)] = 15.0,
@@ -173,6 +190,7 @@ def summarize_timing(paths: Paths, object_kind: Kind = "both",
 
 
 @mcp.tool()
+@fs.scoped
 def compare_gpx(path_a: Annotated[str, Field(min_length=1, max_length=limits.MAX_PATH_CHARS)],
                 path_b: Annotated[str, Field(min_length=1, max_length=limits.MAX_PATH_CHARS)],
                 object_kind: OneKind = "track", distance_unit: DUnit = "km", elevation_unit: EUnit = "m") -> dict[str, Any]:
@@ -182,6 +200,7 @@ def compare_gpx(path_a: Annotated[str, Field(min_length=1, max_length=limits.MAX
 
 
 @mcp.tool()
+@fs.scoped
 def export_laps_csv(paths: Paths, output_path: OutPath,
                     lap_length: Annotated[float, Field(gt=0, le=100000)] = 1.0,
                     lap_unit: DUnit = "km", elevation_unit: EUnit = "m", object_kind: Kind = "track",
