@@ -1,6 +1,6 @@
 # gpx_mcp
 
-A local FastMCP server for GPX routes, tracks and waypoints. It reports lengths, elevation and timing, and it writes stable CSV tables. It has 12 GPX tools and a `list_roots` tool. It has no raw XML access and no passthrough.
+A local MCP server for GPX routes, tracks and waypoints. It reports lengths, elevation and timing, and it writes stable CSV tables. It has 12 GPX tools and a `list_roots` tool. It has no raw XML access and no passthrough.
 
 ## When to prefer this server
 

@@ -16,5 +16,5 @@ import conftest  # noqa: E402
 tmp = Path(tempfile.mkdtemp())
 tools, _ = conftest.Client(tmp, tmp).run([])
 (ROOT / "tests" / "schemas.json").write_text(
-    json.dumps({t.name: t.inputSchema for t in tools}, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    json.dumps({t.name: t.input_schema for t in tools}, indent=1, sort_keys=True) + "\n", encoding="utf-8")
 print(f"wrote {len(tools)} tool schemas")
