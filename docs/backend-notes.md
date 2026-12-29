@@ -9,7 +9,7 @@ These notes record what the backend does, what it does not do, and the defaults 
 | gpxpy | 1.6.2 (Apache 2.0) | Parses GPX 1.0 and 1.1 into routes, tracks, segments and waypoints. |
 | defusedxml | 0.7.1 | Scans every file first. Refuses DTDs, entities and external resources. |
 | geographiclib | 2.1 | WGS84 geodesic distance (Karney). Project-owned measurement code calls it. |
-| mcp | 2.3.0 | Official Python SDK. The server uses `mcp.server.MCPServer` over stdio. |
+| mcp | 2.4.1 | Official Python SDK. The server uses `mcp.server.MCPServer` over stdio. |
 | Python | 3.12 in Docker | Host tests also pass on 3.14. |
 
 ## Other backends
