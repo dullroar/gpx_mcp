@@ -1,6 +1,16 @@
 {
  "aggregate_gpx": {
   "properties": {
+   "allow_appdata_write": {
+    "default": false,
+    "title": "Allow Appdata Write",
+    "type": "boolean"
+   },
+   "allow_hydration": {
+    "default": false,
+    "title": "Allow Hydration",
+    "type": "boolean"
+   },
    "distance_unit": {
     "default": "km",
     "enum": [
@@ -20,6 +30,23 @@
     "title": "Elevation Unit",
     "type": "string"
    },
+   "include_hidden": {
+    "default": false,
+    "title": "Include Hidden",
+    "type": "boolean"
+   },
+   "input_root": {
+    "anyOf": [
+     {
+      "type": "string"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "default": null,
+    "title": "Input Root"
+   },
    "object_kind": {
     "enum": [
      "route",
@@ -27,6 +54,18 @@
     ],
     "title": "Object Kind",
     "type": "string"
+   },
+   "output_root": {
+    "anyOf": [
+     {
+      "type": "string"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "default": null,
+    "title": "Output Root"
    },
    "paths": {
     "description": "GPX file paths or file-name wildcards under the input roots.",
@@ -48,6 +87,16 @@
  },
  "compare_gpx": {
   "properties": {
+   "allow_appdata_write": {
+    "default": false,
+    "title": "Allow Appdata Write",
+    "type": "boolean"
+   },
+   "allow_hydration": {
+    "default": false,
+    "title": "Allow Hydration",
+    "type": "boolean"
+   },
    "distance_unit": {
     "default": "km",
     "enum": [
@@ -67,6 +116,23 @@
     "title": "Elevation Unit",
     "type": "string"
    },
+   "include_hidden": {
+    "default": false,
+    "title": "Include Hidden",
+    "type": "boolean"
+   },
+   "input_root": {
+    "anyOf": [
+     {
+      "type": "string"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "default": null,
+    "title": "Input Root"
+   },
    "object_kind": {
     "default": "track",
     "enum": [
@@ -75,6 +141,18 @@
     ],
     "title": "Object Kind",
     "type": "string"
+   },
+   "output_root": {
+    "anyOf": [
+     {
+      "type": "string"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "default": null,
+    "title": "Output Root"
    },
    "path_a": {
     "maxLength": 1024,
@@ -98,6 +176,16 @@
  },
  "export_elevation_profile": {
   "properties": {
+   "allow_appdata_write": {
+    "default": false,
+    "title": "Allow Appdata Write",
+    "type": "boolean"
+   },
+   "allow_hydration": {
+    "default": false,
+    "title": "Allow Hydration",
+    "type": "boolean"
+   },
    "distance_unit": {
     "default": "km",
     "enum": [
@@ -117,6 +205,23 @@
     "title": "Elevation Unit",
     "type": "string"
    },
+   "include_hidden": {
+    "default": false,
+    "title": "Include Hidden",
+    "type": "boolean"
+   },
+   "input_root": {
+    "anyOf": [
+     {
+      "type": "string"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "default": null,
+    "title": "Input Root"
+   },
    "object_kind": {
     "default": "track",
     "enum": [
@@ -133,6 +238,18 @@
     "minLength": 1,
     "title": "Output Path",
     "type": "string"
+   },
+   "output_root": {
+    "anyOf": [
+     {
+      "type": "string"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "default": null,
+    "title": "Output Root"
    },
    "overwrite": {
     "default": false,
@@ -164,6 +281,16 @@
  },
  "export_laps_csv": {
   "properties": {
+   "allow_appdata_write": {
+    "default": false,
+    "title": "Allow Appdata Write",
+    "type": "boolean"
+   },
+   "allow_hydration": {
+    "default": false,
+    "title": "Allow Hydration",
+    "type": "boolean"
+   },
    "elevation_unit": {
     "default": "m",
     "enum": [
@@ -172,6 +299,23 @@
     ],
     "title": "Elevation Unit",
     "type": "string"
+   },
+   "include_hidden": {
+    "default": false,
+    "title": "Include Hidden",
+    "type": "boolean"
+   },
+   "input_root": {
+    "anyOf": [
+     {
+      "type": "string"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "default": null,
+    "title": "Input Root"
    },
    "lap_length": {
     "default": 1.0,
@@ -207,6 +351,18 @@
     "title": "Output Path",
     "type": "string"
    },
+   "output_root": {
+    "anyOf": [
+     {
+      "type": "string"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "default": null,
+    "title": "Output Root"
+   },
    "overwrite": {
     "default": false,
     "title": "Overwrite",
@@ -237,6 +393,16 @@
  },
  "export_points_csv": {
   "properties": {
+   "allow_appdata_write": {
+    "default": false,
+    "title": "Allow Appdata Write",
+    "type": "boolean"
+   },
+   "allow_hydration": {
+    "default": false,
+    "title": "Allow Hydration",
+    "type": "boolean"
+   },
    "distance_unit": {
     "default": "m",
     "enum": [
@@ -256,6 +422,23 @@
     "title": "Elevation Unit",
     "type": "string"
    },
+   "include_hidden": {
+    "default": false,
+    "title": "Include Hidden",
+    "type": "boolean"
+   },
+   "input_root": {
+    "anyOf": [
+     {
+      "type": "string"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "default": null,
+    "title": "Input Root"
+   },
    "object_kind": {
     "default": "track",
     "enum": [
@@ -272,6 +455,18 @@
     "minLength": 1,
     "title": "Output Path",
     "type": "string"
+   },
+   "output_root": {
+    "anyOf": [
+     {
+      "type": "string"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "default": null,
+    "title": "Output Root"
    },
    "overwrite": {
     "default": false,
@@ -303,6 +498,16 @@
  },
  "export_segment_csv": {
   "properties": {
+   "allow_appdata_write": {
+    "default": false,
+    "title": "Allow Appdata Write",
+    "type": "boolean"
+   },
+   "allow_hydration": {
+    "default": false,
+    "title": "Allow Hydration",
+    "type": "boolean"
+   },
    "distance_unit": {
     "default": "km",
     "enum": [
@@ -322,6 +527,23 @@
     "title": "Elevation Unit",
     "type": "string"
    },
+   "include_hidden": {
+    "default": false,
+    "title": "Include Hidden",
+    "type": "boolean"
+   },
+   "input_root": {
+    "anyOf": [
+     {
+      "type": "string"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "default": null,
+    "title": "Input Root"
+   },
    "object_kind": {
     "default": "track",
     "enum": [
@@ -338,6 +560,18 @@
     "minLength": 1,
     "title": "Output Path",
     "type": "string"
+   },
+   "output_root": {
+    "anyOf": [
+     {
+      "type": "string"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "default": null,
+    "title": "Output Root"
    },
    "overwrite": {
     "default": false,
@@ -369,6 +603,16 @@
  },
  "export_summary_csv": {
   "properties": {
+   "allow_appdata_write": {
+    "default": false,
+    "title": "Allow Appdata Write",
+    "type": "boolean"
+   },
+   "allow_hydration": {
+    "default": false,
+    "title": "Allow Hydration",
+    "type": "boolean"
+   },
    "distance_unit": {
     "default": "km",
     "enum": [
@@ -388,6 +632,23 @@
     "title": "Elevation Unit",
     "type": "string"
    },
+   "include_hidden": {
+    "default": false,
+    "title": "Include Hidden",
+    "type": "boolean"
+   },
+   "input_root": {
+    "anyOf": [
+     {
+      "type": "string"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "default": null,
+    "title": "Input Root"
+   },
    "object_kind": {
     "default": "both",
     "enum": [
@@ -404,6 +665,18 @@
     "minLength": 1,
     "title": "Output Path",
     "type": "string"
+   },
+   "output_root": {
+    "anyOf": [
+     {
+      "type": "string"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "default": null,
+    "title": "Output Root"
    },
    "overwrite": {
     "default": false,
@@ -435,6 +708,16 @@
  },
  "export_waypoints_csv": {
   "properties": {
+   "allow_appdata_write": {
+    "default": false,
+    "title": "Allow Appdata Write",
+    "type": "boolean"
+   },
+   "allow_hydration": {
+    "default": false,
+    "title": "Allow Hydration",
+    "type": "boolean"
+   },
    "elevation_unit": {
     "default": "m",
     "enum": [
@@ -449,12 +732,41 @@
     "title": "Include Elevation",
     "type": "boolean"
    },
+   "include_hidden": {
+    "default": false,
+    "title": "Include Hidden",
+    "type": "boolean"
+   },
+   "input_root": {
+    "anyOf": [
+     {
+      "type": "string"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "default": null,
+    "title": "Input Root"
+   },
    "output_path": {
     "description": "Output .csv path under the output roots. The folder must exist.",
     "maxLength": 1024,
     "minLength": 1,
     "title": "Output Path",
     "type": "string"
+   },
+   "output_root": {
+    "anyOf": [
+     {
+      "type": "string"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "default": null,
+    "title": "Output Root"
    },
    "overwrite": {
     "default": false,
@@ -486,6 +798,45 @@
  },
  "inspect_gpx": {
   "properties": {
+   "allow_appdata_write": {
+    "default": false,
+    "title": "Allow Appdata Write",
+    "type": "boolean"
+   },
+   "allow_hydration": {
+    "default": false,
+    "title": "Allow Hydration",
+    "type": "boolean"
+   },
+   "include_hidden": {
+    "default": false,
+    "title": "Include Hidden",
+    "type": "boolean"
+   },
+   "input_root": {
+    "anyOf": [
+     {
+      "type": "string"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "default": null,
+    "title": "Input Root"
+   },
+   "output_root": {
+    "anyOf": [
+     {
+      "type": "string"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "default": null,
+    "title": "Output Root"
+   },
    "paths": {
     "description": "GPX file paths or file-name wildcards under the input roots.",
     "items": {
@@ -503,8 +854,23 @@
   "title": "inspect_gpxArguments",
   "type": "object"
  },
+ "list_roots": {
+  "properties": {},
+  "title": "list_rootsArguments",
+  "type": "object"
+ },
  "summarize_gpx": {
   "properties": {
+   "allow_appdata_write": {
+    "default": false,
+    "title": "Allow Appdata Write",
+    "type": "boolean"
+   },
+   "allow_hydration": {
+    "default": false,
+    "title": "Allow Hydration",
+    "type": "boolean"
+   },
    "distance_unit": {
     "default": "km",
     "enum": [
@@ -524,6 +890,23 @@
     "title": "Elevation Unit",
     "type": "string"
    },
+   "include_hidden": {
+    "default": false,
+    "title": "Include Hidden",
+    "type": "boolean"
+   },
+   "input_root": {
+    "anyOf": [
+     {
+      "type": "string"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "default": null,
+    "title": "Input Root"
+   },
    "object_kind": {
     "default": "both",
     "enum": [
@@ -533,6 +916,18 @@
     ],
     "title": "Object Kind",
     "type": "string"
+   },
+   "output_root": {
+    "anyOf": [
+     {
+      "type": "string"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "default": null,
+    "title": "Output Root"
    },
    "paths": {
     "description": "GPX file paths or file-name wildcards under the input roots.",
@@ -553,6 +948,16 @@
  },
  "summarize_timing": {
   "properties": {
+   "allow_appdata_write": {
+    "default": false,
+    "title": "Allow Appdata Write",
+    "type": "boolean"
+   },
+   "allow_hydration": {
+    "default": false,
+    "title": "Allow Hydration",
+    "type": "boolean"
+   },
    "distance_unit": {
     "default": "km",
     "enum": [
@@ -562,6 +967,23 @@
     ],
     "title": "Distance Unit",
     "type": "string"
+   },
+   "include_hidden": {
+    "default": false,
+    "title": "Include Hidden",
+    "type": "boolean"
+   },
+   "input_root": {
+    "anyOf": [
+     {
+      "type": "string"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "default": null,
+    "title": "Input Root"
    },
    "max_gap_s": {
     "default": 600.0,
@@ -594,6 +1016,18 @@
     "title": "Object Kind",
     "type": "string"
    },
+   "output_root": {
+    "anyOf": [
+     {
+      "type": "string"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "default": null,
+    "title": "Output Root"
+   },
    "paths": {
     "description": "GPX file paths or file-name wildcards under the input roots.",
     "items": {
@@ -613,6 +1047,45 @@
  },
  "validate_gpx": {
   "properties": {
+   "allow_appdata_write": {
+    "default": false,
+    "title": "Allow Appdata Write",
+    "type": "boolean"
+   },
+   "allow_hydration": {
+    "default": false,
+    "title": "Allow Hydration",
+    "type": "boolean"
+   },
+   "include_hidden": {
+    "default": false,
+    "title": "Include Hidden",
+    "type": "boolean"
+   },
+   "input_root": {
+    "anyOf": [
+     {
+      "type": "string"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "default": null,
+    "title": "Input Root"
+   },
+   "output_root": {
+    "anyOf": [
+     {
+      "type": "string"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "default": null,
+    "title": "Output Root"
+   },
    "paths": {
     "description": "GPX file paths or file-name wildcards under the input roots.",
     "items": {

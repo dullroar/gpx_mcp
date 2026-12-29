@@ -1,5 +1,13 @@
 # Tool reference
 
+Use `list_roots()` to find allowed folders before you select paths.
+Relative paths start in the home folder or the first configured root.
+Use `input_root` and `output_root` to narrow the folders for one call.
+Absolute paths must stay in the selected folders.
+Use `include_hidden` and `allow_hydration` only for intentional access.
+Set `allow_appdata_write` to write CSV files in AppData.
+These options default to false.
+
 Every tool takes typed input and rejects unknown fields. Paths must lie under the configured roots. A `paths` list takes exact files or a wildcard in the file name, for example `trail/td*.gpx`. One call handles a whole batch. Batch tools return one outcome per file, sorted by name. A file that fails does not stop the batch.
 
 Defaults: `distance_unit` is `km`, `elevation_unit` is `m`. Rules and limits are in [backend-notes.md](./backend-notes.md).
@@ -60,7 +68,7 @@ Fixed-distance laps inside each segment. Schema `laps.v1`. Lap length: 100 m to 
 
 ## Examples
 
-All paths below are synthetic. Set `GPX_MCP_INPUT_ROOTS` and `GPX_MCP_OUTPUT_ROOTS` first.
+All paths below are synthetic. You can use `input_root` and `output_root` with each request.
 
 Headline: average, min and max route length and altitude across a folder.
 

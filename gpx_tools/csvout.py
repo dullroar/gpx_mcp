@@ -3,7 +3,7 @@
 Free text cells that start with = + - @ tab or CR get a leading apostrophe, so
 spreadsheets do not run them as formulas. Numeric cells are never changed.
 Outputs are staged in a temp file beside the target and published with an
-atomic replace only after every row is written.
+atomic publish only after every row is written.
 """
 from __future__ import annotations
 
@@ -12,7 +12,9 @@ import os
 import tempfile
 from pathlib import Path
 
-from . import errors, limits
+import mcp_fs_policy as fs
+
+from . import errors, limits, paths
 from .errors import GpxToolError
 
 _FORMULA_START = ("=", "+", "-", "@", "\t", "\r")
@@ -54,9 +56,15 @@ def publish(out: Path, columns: list[str], rows, overwrite: bool) -> int:
             fh.flush()
             if fh.tell() > limits.MAX_OUTPUT_BYTES:
                 raise GpxToolError(errors.LIMIT_EXCEEDED, "output is too large")
-        if out.exists() and not overwrite:  # re-check just before publish
-            raise GpxToolError(errors.CONFLICT, "output file appeared during the run")
-        os.replace(tmp, out)
+        paths.resolve_output(str(out))
+        if overwrite:
+            os.replace(tmp, out)
+        else:
+            try:
+                fs.publish(tmp, out)
+            except FileExistsError as exc:
+                raise GpxToolError(errors.CONFLICT, "output file appeared during the run") from exc
+            Path(tmp).unlink(missing_ok=True)
     except BaseException:
         try:
             os.unlink(tmp)

@@ -52,7 +52,7 @@ Run the smallest check that proves your change. For any change to Markdown, memo
 
 ## Domain guidance
 
-`gpx_mcp` is a FastMCP server with 12 bounded tools for GPX analysis and CSV export. Read [README.md](./README.md) for use and [docs/tool-reference.md](./docs/tool-reference.md) for each tool. Rules for code changes:
+`gpx_mcp` is a FastMCP server with root discovery and 12 bounded tools for GPX analysis and CSV export. Read [README.md](./README.md) for use and [docs/tool-reference.md](./docs/tool-reference.md) for each tool. Rules for code changes:
 
 - Add no raw XML query, no passthrough and no free-form option. Every tool input is typed and bounded.
 - Check all paths with `gpx_tools/paths.py` before any file access. Scan XML with `gpx_tools/loader.py` before parsing.

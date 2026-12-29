@@ -15,7 +15,7 @@ RUN python -m pip install --no-cache-dir -r requirements-dev.txt \
     && useradd --create-home --user-group gpx \
     && mkdir -p /data /out && chown gpx:gpx /out
 
-COPY server.py ./
+COPY server.py mcp_fs_policy.py mcp_windows.py ./
 COPY gpx_tools ./gpx_tools
 COPY tests ./tests
 COPY scripts/snapshot_schemas.py ./scripts/snapshot_schemas.py
