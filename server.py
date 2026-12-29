@@ -20,6 +20,7 @@ Metric rules (all tools):
 """
 from __future__ import annotations
 
+from importlib.metadata import version as package_version
 from typing import Annotated, Any, Literal
 
 from mcp.server import MCPServer
@@ -62,7 +63,7 @@ class StrictMCPServer(MCPServer):
             raise
 
 
-mcp = StrictMCPServer("gpx_mcp")
+mcp = StrictMCPServer("gpx_mcp", version=package_version("mcp"))
 
 
 @mcp.tool()

@@ -75,7 +75,8 @@ class Client:
                                            cwd=str(ROOT))
             async with stdio_client(params) as (r, w):
                 async with ClientSession(r, w) as s:
-                    await s.initialize()
+                    info = await s.initialize()
+                    assert info.server_info.version, "Missing implementation version"
                     tools = (await s.list_tools()).tools
                     res = []
                     for name, args in calls:
