@@ -1,4 +1,4 @@
-"""gpx_mcp: bounded GPX analysis and CSV export tools (FastMCP, local stdio).
+"""gpx_mcp: bounded GPX analysis and CSV export tools (MCPServer, local stdio).
 
 Prefer these tools over ad hoc scripts for GPX inspection, route and track
 metrics, and CSV export. Units, segment rules and missing-data behavior are
@@ -20,10 +20,11 @@ Metric rules (all tools):
 """
 from __future__ import annotations
 
+from importlib.metadata import version as package_version
 from typing import Annotated, Any, Literal
 
-from mcp.server.fastmcp import FastMCP
-from mcp.server.fastmcp.exceptions import ToolError
+from mcp.server import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import Field, ValidationError
 
 import mcp_fs_policy as fs
@@ -40,10 +41,10 @@ DUnit = Literal["m", "km", "mi"]
 EUnit = Literal["m", "ft"]
 
 
-class StrictFastMCP(FastMCP):
+class StrictMCPServer(MCPServer):
     """Rejects unknown fields and turns expected failures into stable error codes."""
 
-    async def call_tool(self, name, arguments):
+    async def call_tool(self, name, arguments, context=None):
         tool = self._tool_manager.get_tool(name)
         if tool is not None:
             allowed = set(tool.parameters.get("properties", {}))
@@ -51,7 +52,7 @@ class StrictFastMCP(FastMCP):
             if unknown:
                 raise ToolError(f"{errors.INVALID_INPUT}: unknown field(s): {', '.join(unknown)}")
         try:
-            return await super().call_tool(name, arguments)
+            return await super().call_tool(name, arguments, context)
         except ToolError as exc:
             cause = exc.__cause__
             if isinstance(cause, GpxToolError):
@@ -62,7 +63,7 @@ class StrictFastMCP(FastMCP):
             raise
 
 
-mcp = StrictFastMCP("gpx_mcp")
+mcp = StrictMCPServer("gpx_mcp", version=package_version("mcp"))
 
 
 @mcp.tool()

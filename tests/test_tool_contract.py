@@ -19,14 +19,14 @@ def test_discovery_matches_schema_snapshot(client):
     tools, _ = client.run([])
     assert {t.name for t in tools} == EXPECTED
     snap = json.loads((Path(__file__).parent / "schemas.json").read_text())
-    live = {t.name: t.inputSchema for t in tools}
+    live = {t.name: t.input_schema for t in tools}
     assert live == snap, "tool schemas changed: review, then regenerate tests/schemas.json"
 
 
 def test_no_escape_hatch_parameters(client):
     tools, _ = client.run([])
     for t in tools:
-        for p, spec in t.inputSchema["properties"].items():
+        for p, spec in t.input_schema["properties"].items():
             assert not any(b in p.lower() for b in BANNED), (t.name, p)
             if spec.get("type") == "string" and p not in ("output_path", "path_a", "path_b"):
                 assert "enum" in spec, (t.name, p)

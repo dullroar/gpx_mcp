@@ -75,12 +75,13 @@ class Client:
                                            cwd=str(ROOT))
             async with stdio_client(params) as (r, w):
                 async with ClientSession(r, w) as s:
-                    await s.initialize()
+                    info = await s.initialize()
+                    assert info.server_info.version, "Missing implementation version"
                     tools = (await s.list_tools()).tools
                     res = []
                     for name, args in calls:
                         c = await s.call_tool(name, args)
-                        res.append((c.isError, c.content[0].text if c.isError else (c.structuredContent if c.structuredContent is not None else json.loads(c.content[0].text))))
+                        res.append((c.is_error, c.content[0].text if c.is_error else (c.structured_content if c.structured_content is not None else json.loads(c.content[0].text))))
                     return tools, res
         return asyncio.run(go())
 
