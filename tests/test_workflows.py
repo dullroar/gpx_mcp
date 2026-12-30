@@ -246,3 +246,29 @@ def test_laps_limit_enforced(work, monkeypatch):
     assert out["files"][0]["error"]["code"] == errors.LIMIT_EXCEEDED and not out["published"]
     with pytest.raises(GpxToolError):
         tools.export_laps_csv(["track.gpx"], "x.csv", lap_length=10, lap_unit="m")
+
+
+def test_write_gpx(work):
+    from gpx_tools import loader, tools
+    from gpx_tools.errors import GpxToolError
+    source, out = work
+    report = tools.write_gpx(["track.gpx"], "copy.gpx")
+    assert report["verified"] and report["segments"] == 2 and report["waypoints"] == 1
+    result = loader.load(out / "copy.gpx")
+    assert result.objects[0].segments == loader.load(source / "track.gpx").objects[0].segments
+    assert result.waypoints[0].name is None
+    with pytest.raises(GpxToolError, match="conflict"):
+        tools.write_gpx(["route.gpx"], "copy.gpx")
+    kml = source / "sample.kml"
+    kml.write_text("<kml><Placemark><LineString><coordinates>3,4,10 5,6</coordinates>"
+                   "</LineString><Point><coordinates>7,8</coordinates></Point></Placemark></kml>")
+    tools.write_gpx([kml.name], "line.gpx")
+    parsed = loader.load(out / "line.gpx")
+    assert parsed.waypoints[0].lon == 7 and parsed.waypoints[0].lat == 8
+    assert parsed.objects[0].segments[0][0].ele == 10
+    for xml in ("<!DOCTYPE kml><kml/>", "<kml><NetworkLink/></kml>",
+                "<kml><Placemark><Point><coordinates>2,99</coordinates></Point></Placemark></kml>"):
+        kml.write_text(xml)
+        with pytest.raises(GpxToolError):
+            tools.write_gpx([kml.name], "bad.gpx")
+        assert not (out / "bad.gpx").exists()

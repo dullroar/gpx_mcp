@@ -24,7 +24,7 @@ async def main():
         async with ClientSession(r, w) as s:
             await s.initialize()
             names = sorted(t.name for t in (await s.list_tools()).tools)
-            assert len(names) == 13 and "list_roots" in names, names
+            assert len(names) == 14 and {"list_roots", "write_gpx"} <= set(names), names
             print("tools:", ", ".join(names))
 asyncio.run(main())
 PY

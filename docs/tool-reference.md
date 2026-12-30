@@ -52,7 +52,7 @@ Use this to find average, min and max route length and altitude across files. `o
 One row per route or track. Schema `summary.v1`. Without `skip_failed`, nothing is written when any file fails.
 
 ### `export_points_csv(paths, output_path, object_kind="track", distance_unit="m", ...)`
-Every point with latitude, longitude, elevation, UTC time and distance from the segment start. Schema `points.v1`. Use it for a GIS import or a full profile. Point coordinates leave the server only through this tool and the waypoint tool. The summary tools give only the extent. The segment, profile and lap tools carry no coordinates.
+Every point with latitude, longitude, elevation, UTC time and distance from the segment start. Schema `points.v1`. Use it for a GIS import or a full profile. Only this CSV and the waypoint CSV contain individual coordinates. A private GPX derivative also contains locations. The summary tools give only the extent. The segment, profile and lap tools carry no coordinates.
 
 ### `export_waypoints_csv(paths, output_path, include_elevation=true, ...)`
 One row per waypoint. Schema `waypoints.v1`. Formula-like names get an apostrophe.
@@ -123,3 +123,16 @@ There is no passthrough, no raw XML query and no arbitrary native option. For a 
 ## Report a missing use case
 
 Open an issue that states the task, one synthetic input, the tool you tried, and the columns or values you expected.
+
+## Write a private GPX derivative
+
+Call `write_gpx(paths=["trip.kml"], output_path="trip.gpx")` with one local
+GPX or KML file. Use Archive to extract and verify a KMZ member first.
+KML points become waypoints. Each LineString becomes one track. Network
+links, polygons and animated tracks are unsupported. No link is followed.
+
+Keep the original. The new file has precise locations. It keeps GPX route
+and segment boundaries, elevation and UTC samples. Names, descriptions,
+styles and extensions are omitted. The tool checks the staged GPX before
+publication and refuses an existing destination. To inspect the derivative,
+use `validate_gpx` under an authorized input root.
