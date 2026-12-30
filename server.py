@@ -81,6 +81,17 @@ def _run(fn, *args, **kwargs):
 
 @mcp.tool()
 @fs.scoped
+def write_gpx(paths: Paths, output_path: Annotated[str, Field(min_length=1, max_length=limits.MAX_PATH_CHARS)]) -> dict[str, Any]:
+    """Write one new private GPX 1.1 geometry derivative from GPX or standalone KML.
+    Includes locations. Drops names, extensions and styles. KML accepts Point and
+    LineString only. For KMZ, extract and verify the KML with archive first.
+    Pass the result to validate_gpx under a permitted input root.
+    """
+    return _run(tools.write_gpx, paths, output_path)
+
+
+@mcp.tool()
+@fs.scoped
 def inspect_gpx(paths: Paths) -> dict[str, Any]:
     """Find out what GPX files contain before processing them: version, creator,
     counts of routes, tracks, segments, waypoints, points, valid elevation and
@@ -136,7 +147,7 @@ def export_points_csv(paths: Paths, output_path: OutPath, object_kind: Kind = "t
                       distance_unit: DUnit = "m", elevation_unit: EUnit = "m",
                       overwrite: bool = False, skip_failed: bool = False) -> dict[str, Any]:
     """Write every route/track point with coordinates, UTC time and distance from
-    segment start (schema points.v1). Only export_points_csv and export_waypoints_csv
+    segment start (schema points.v1). CSV privacy rule. Only export_points_csv and export_waypoints_csv
     include individual coordinates (lat and lon). Segment and profile CSVs omit them.
     Summaries report the extent."""
     return _run(tools.export_points_csv, paths, output_path, object_kind, distance_unit, elevation_unit,

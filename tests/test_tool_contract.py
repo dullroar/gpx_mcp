@@ -10,7 +10,7 @@ from gpx_tools.errors import GpxToolError
 EXPECTED = {
     "inspect_gpx", "validate_gpx", "summarize_gpx", "aggregate_gpx", "export_summary_csv", "export_points_csv",
     "export_waypoints_csv", "export_segment_csv", "export_elevation_profile", "summarize_timing", "compare_gpx",
-    "export_laps_csv", "list_roots",
+    "export_laps_csv", "write_gpx", "list_roots",
 }
 BANNED = ("passthrough", "args", "argv", "command", "xpath", "xml", "options", "flags")
 

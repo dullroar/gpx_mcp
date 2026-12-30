@@ -525,3 +525,65 @@ def export_laps_csv(patterns, output_path, lap_length=1.0, lap_unit="km", elevat
         return rows
 
     return _export(patterns, output_path, cols, rows_for, overwrite, skip_failed, "laps.v1")
+
+
+def write_gpx(patterns, output_path):
+    """Write only geometry, elevation and UTC samples. Verify the staged output."""
+    import tempfile
+    from pathlib import Path
+
+    import gpxpy.gpx as gp
+    import mcp_fs_policy as fs
+
+    output = paths.resolve_output(output_path, ".gpx")
+    files = paths.resolve_inputs(patterns)
+    if len(files) != 1:
+        raise GpxToolError(errors.INVALID_INPUT, "Select one source")
+    path, _ = files[0]
+    if output.exists():
+        raise GpxToolError(errors.CONFLICT, "Select a new GPX file")
+    with _SLOT:
+        budget = Budget()
+        budget.check(path.stat().st_size)
+        if path.suffix.lower() == ".kml":
+            data = loader.kml_geometry(path)
+        else:
+            original = loader.require_valid_coordinates(loader.load(path))
+            if original.invalid_time or original.invalid_ele:
+                raise GpxToolError(errors.INVALID_INPUT, "Repair invalid times or elevations first")
+            data = gp.GPX()
+            for obj in original.objects:
+                if obj.kind == "route":
+                    route = gp.GPXRoute()
+                    route.points = [gp.GPXRoutePoint(p.lat, p.lon, p.ele, p.time) for p in obj.segments[0]]
+                    data.routes.append(route)
+                else:
+                    track = gp.GPXTrack()
+                    for segment in obj.segments:
+                        part = gp.GPXTrackSegment()
+                        part.points = [gp.GPXTrackPoint(p.lat, p.lon, p.ele, p.time) for p in segment]
+                        track.segments.append(part)
+                    data.tracks.append(track)
+            data.waypoints = [gp.GPXWaypoint(w.lat, w.lon, w.ele, w.time) for w in original.waypoints]
+        data.creator = "gpx_mcp"
+        payload = data.to_xml(version="1.1").encode()
+        if len(payload) > limits.MAX_FILE_BYTES:
+            raise GpxToolError(errors.LIMIT_EXCEEDED, "GPX derivative exceeds the input limit")
+        with tempfile.TemporaryDirectory(dir=output.parent) as temp:
+            stage = Path(temp) / "geometry.gpx"
+            stage.write_bytes(payload)
+            checked = loader.require_valid_coordinates(loader.load(stage))
+            expected = [len(s.points) for t in data.tracks for s in t.segments]
+            if (expected != [len(s) for t in checked.objects_of("track") for s in t.segments]
+                    or [len(r.points) for r in data.routes] != [len(r.segments[0]) for r in checked.objects_of("route")]
+                    or len(data.waypoints) != len(checked.waypoints) or checked.invalid_ele or checked.invalid_time):
+                raise GpxToolError(errors.NATIVE_FAILURE, "GPX readback mismatch")
+            budget.check()
+            if paths.resolve_output(output_path, ".gpx") != output:
+                raise GpxToolError(errors.PATH_DENIED, "Output changed")
+            try:
+                fs.publish(stage, output)
+            except FileExistsError:
+                raise GpxToolError(errors.CONFLICT, "Output already exists") from None
+        return dict(output_path=output_path, points=checked.point_count, waypoints=len(checked.waypoints),
+                    segments=len(expected), bytes=len(payload), verified=True)

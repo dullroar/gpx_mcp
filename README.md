@@ -1,6 +1,6 @@
 # gpx_mcp
 
-A local MCP server for GPX routes, tracks and waypoints. It reports lengths, elevation and timing, and it writes stable CSV tables. It has 12 GPX tools and a `list_roots` tool. It has no raw XML access and no passthrough.
+A local MCP server for GPX routes, tracks and waypoints. It reports lengths, elevation and timing, and it writes stable CSV tables. It has 13 GPX tools and a `list_roots` tool. It has no raw XML access and no passthrough.
 
 ## When to prefer this server
 
@@ -8,7 +8,7 @@ Use it first when you inspect GPX files, compare route or track metrics, or expo
 
 ## Tools
 
-Core: `inspect_gpx`, `validate_gpx`, `summarize_gpx`, `aggregate_gpx`, `export_summary_csv`, `export_points_csv`, `export_waypoints_csv`.
+Core: `write_gpx`, `inspect_gpx`, `validate_gpx`, `summarize_gpx`, `aggregate_gpx`, `export_summary_csv`, `export_points_csv`, `export_waypoints_csv`.
 Expanded: `export_segment_csv`, `export_elevation_profile`, `summarize_timing`, `compare_gpx`, `export_laps_csv`.
 
 See the [tool reference](./docs/tool-reference.md) for inputs, outputs, errors and migration notes from `gpx_parser`. See the [backend notes](./docs/backend-notes.md) for the measurement rules and limits.

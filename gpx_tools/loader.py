@@ -193,3 +193,66 @@ def require_valid_coordinates(loaded: Loaded) -> Loaded:
         raise GpxToolError(errors.INVALID_INPUT,
                            f"{loaded.bad_coordinate_points} point(s) have latitude or longitude out of range; run validate_gpx")
     return loaded
+
+
+def kml_geometry(path: Path):
+    """Import standalone KML points and lines. Never resolve links or fetch icons."""
+    import math
+    import re
+
+    if path.stat().st_size > limits.MAX_FILE_BYTES:
+        raise GpxToolError(errors.LIMIT_EXCEEDED, "KML file too large")
+    result = gpxpy.gpx.GPX()
+    stack = []
+    elements = points = 0
+    try:
+        with path.open("rb") as source:
+            for event, node in DET.iterparse(source, events=("start", "end"), forbid_dtd=True,
+                                             forbid_entities=True, forbid_external=True):
+                tag = _local(node.tag)
+                if event == "start":
+                    if not stack and tag != "kml":
+                        raise GpxToolError(errors.UNSUPPORTED, "Expected a KML document")
+                    stack.append(tag)
+                    elements += 1
+                    if len(stack) > limits.MAX_XML_DEPTH or elements > limits.MAX_XML_ELEMENTS:
+                        raise GpxToolError(errors.LIMIT_EXCEEDED, "KML structure limit")
+                    if tag in {"NetworkLink", "Polygon", "Track", "Model", "GroundOverlay", "LinearRing"}:
+                        raise GpxToolError(errors.UNSUPPORTED, "Use standalone Point and LineString geometry")
+                    continue
+                if tag == "coordinates":
+                    kind = stack[-2]
+                    if kind not in {"Point", "LineString"} or "Placemark" not in stack:
+                        raise GpxToolError(errors.UNSUPPORTED, "Unsupported KML geometry")
+                    segment = gpxpy.gpx.GPXTrackSegment()
+                    start = points
+                    for token in re.finditer(r"\S+", node.text or ""):
+                        points += 1
+                        if points > limits.MAX_POINTS_PER_FILE:
+                            raise GpxToolError(errors.LIMIT_EXCEEDED, "KML point limit")
+                        fields = token.group().split(",")
+                        if len(fields) not in (2, 3):
+                            raise ValueError
+                        lon, lat = map(float, fields[:2])
+                        ele = float(fields[2]) if len(fields) == 3 else None
+                        if not _valid_coord(lat, lon) or ele is not None and not math.isfinite(ele):
+                            raise ValueError
+                        if kind == "Point":
+                            result.waypoints.append(gpxpy.gpx.GPXWaypoint(lat, lon, ele))
+                        else:
+                            segment.points.append(gpxpy.gpx.GPXTrackPoint(lat, lon, ele))
+                    if kind == "Point" and points - start != 1:
+                        raise ValueError
+                    if kind == "LineString":
+                        if len(segment.points) < 2:
+                            raise ValueError
+                        track = gpxpy.gpx.GPXTrack()
+                        track.segments.append(segment)
+                        result.tracks.append(track)
+                node.clear()
+                stack.pop()
+    except (ValueError, DET.ParseError, DefusedXmlException, OSError) as exc:
+        raise GpxToolError(errors.INVALID_INPUT, "Invalid KML document or coordinates") from exc
+    if not points:
+        raise GpxToolError(errors.INVALID_INPUT, "No KML geometry")
+    return result
