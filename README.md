@@ -4,7 +4,7 @@ A local MCP server for GPX routes, tracks and waypoints. It reports lengths, ele
 
 ## When to prefer this server
 
-Use it first when you inspect GPX files, compare route or track metrics, or export them to CSV. One call handles a whole folder. Units, segment rules and missing-data behavior are explicit and repeatable, so the model does not need to write or debug a parser.
+Use it first when you inspect GPX files, compare route or track metrics, or export them to CSV. A file name pattern can select up to 200 files per call. Check the [batch limits](./docs/backend-notes.md#defaults-and-limits) for large folders. Units, segment rules and missing-data behavior are explicit and repeatable, so the model does not need to write or debug a parser.
 
 ## Tools
 
@@ -24,7 +24,7 @@ Average, min and max route length and altitude for a folder of daily routes:
 One spreadsheet row per route:
 
 ```json
-{"tool": "export_summary_csv", "paths": ["trip/day*.gpx"], "output_path": "reports/trip-summary.csv", "distance_unit": "mi", "elevation_unit": "ft"}
+{"tool": "export_summary_csv", "paths": ["trip/day*.gpx"], "object_kind": "route", "output_path": "reports/trip-summary.csv", "distance_unit": "mi", "elevation_unit": "ft"}
 ```
 
 Elevation profile for a chart:
@@ -40,12 +40,14 @@ Set `input_root` or `output_root` to an allowed folder for one call.
 For a restricted server, set `GPX_MCP_INPUT_ROOTS` and `GPX_MCP_OUTPUT_ROOTS`.
 Separate folders with `;` on Windows and `:` elsewhere. The first folder in each list becomes the default.
 
-Local stdio:
+For local stdio, use Python 3.11 or later. Run these commands from the checkout on Linux or macOS.
 
 ```bash
-python3 -m venv .venv && .venv/bin/pip install -r requirements.txt   # Windows: .venv\Scripts\pip
-claude mcp add gpx -- .venv/bin/python server.py                      # use the full path to server.py
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+claude mcp add gpx -- "$PWD/.venv/bin/python" "$PWD/server.py"
 ```
+
+On Windows, use the full paths to `.venv\Scripts\pip.exe`, `.venv\Scripts\python.exe` and `server.py`.
 
 Docker (no network, read-only input):
 
@@ -53,6 +55,34 @@ Docker (no network, read-only input):
 docker build -t gpx-mcp .
 docker run --rm -i --network none -v "$PWD/gpx":/data:ro -v "$PWD/out":/out gpx-mcp
 ```
+
+## Build a local trip archive
+
+Register each server you need as a separate stdio entry in the same MCP client.
+Use the [GPX setup](#run-it) above and each project's launch instructions.
+The client coordinates the calls. Check each server's allowed roots before you
+pass a file to the next tool. A path relative to one root can point elsewhere
+on another server.
+
+Start with GPX tracks and files available offline in OneDrive. Download exports
+from Google Docs and Google Photos, or use local Google Takeout ZIP files.
+These servers work on local files. They do not sync cloud accounts.
+
+1. Use [archive_mcp](https://github.com/dullroar/archive_mcp) to inspect the ZIPs,
+   review the extraction plan and verify the extracted files.
+2. Use [metadata_mcp](https://github.com/dullroar/metadata_mcp) to check capture
+   times. Use [gpx_mcp](https://github.com/dullroar/gpx_mcp) to validate the tracks
+   and export a summary CSV. Check time zones before matching photos to a trip.
+3. Use [pandoc_mcp](https://github.com/dullroar/pandoc_mcp) to convert a DOCX
+   travel journal to Markdown, [vips_mcp](https://github.com/dullroar/vips_mcp)
+   to make photo thumbnails and [ffmpeg_mcp](https://github.com/dullroar/ffmpeg_mcp)
+   to extract video previews.
+4. Use [mbox_mcp](https://github.com/dullroar/mbox_mcp) to inspect a limited
+   set of Google Takeout mail and export selected trip messages locally.
+
+Keep originals and the extraction ledger. Write derivatives to a separate
+folder. Check the CSV headers, trip dates, preview dimensions and required
+metadata before sharing.
 
 ## Rule for consuming repositories
 
