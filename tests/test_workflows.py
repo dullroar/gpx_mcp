@@ -1,6 +1,7 @@
 """Core and expanded workflows through real MCP stdio calls. Check measured values and CSV bytes."""
 import csv
 import io
+import math
 
 import pytest
 
@@ -104,6 +105,7 @@ def test_export_points_csv(client, work):
     _, out = work
     _, res = client.call("export_points_csv", {"paths": ["track.gpx"], "output_path": "p.csv"})
     r = rows(out / "p.csv")
+    assert {"lat", "lon"} <= r[0].keys()
     assert len(r) == 4 and res["rows"] == 4
     assert r[1]["lat"] == "1.0" and r[1]["time_utc"] == "2026-01-01T01:00:00Z"
     assert float(r[1]["distance_from_segment_start_m"]) == pytest.approx(MERIDIAN_DEG_M, abs=0.01)
@@ -115,6 +117,7 @@ def test_export_waypoints_csv_formula_guard(client, work):
     _, out = work
     client.call("export_waypoints_csv", {"paths": ["track.gpx"], "output_path": "w.csv"})
     r = rows(out / "w.csv")
+    assert {"lat", "lon"} <= r[0].keys()
     assert r[0]["name"] == "'=HYPERLINK(1)"
     assert r[0]["description"] == 'Camp, "nice"' and r[0]["elevation_m"] == "12.5"
     client.call("export_waypoints_csv", {"paths": ["track.gpx"], "output_path": "w2.csv", "include_elevation": False})
@@ -149,6 +152,7 @@ def test_export_segment_csv_keeps_segments(client, work):
     _, out = work
     client.call("export_segment_csv", {"paths": ["track.gpx"], "output_path": "seg.csv", "distance_unit": "m"})
     r = rows(out / "seg.csv")
+    assert {"lat", "lon"}.isdisjoint(r[0])
     assert [x["segment_id"] for x in r] == ["track.gpx#t0.s0", "track.gpx#t0.s1"]
     assert float(r[0]["distance_m"]) == pytest.approx(MERIDIAN_DEG_M, abs=0.01)
     assert r[1]["elevation_min_m"] == "50.0" and r[1]["duration_s"] == "0.0"
@@ -158,6 +162,7 @@ def test_export_elevation_profile(client, work):
     _, out = work
     client.call("export_elevation_profile", {"paths": ["track.gpx"], "output_path": "prof.csv", "distance_unit": "m"})
     r = rows(out / "prof.csv")
+    assert {"lat", "lon"}.isdisjoint(r[0])
     assert len(r) == 4
     assert r[1]["elevation_m"] == "110.0" and r[1]["elevation_missing"] == "false"
     assert r[3]["elevation_m"] == "" and r[3]["elevation_missing"] == "true"
@@ -216,6 +221,21 @@ def test_export_laps_csv(client, work):
     second = [x for x in r if x["segment_id"].endswith("s1")]
     assert second[0]["start_km"] == "0.0"  # laps restart in each segment; no bridging
     assert second[0]["duration_s"] == "" and second[0]["elevation_end_m"] == ""  # missing elevation/time stay empty
+
+
+def test_final_lap_tolerance(client, work):
+    _, out = work
+    # One degree on the WGS84 equator. The rounded EQUATOR_DEG_M loses micrometers.
+    route_m = math.radians(1) * 6378137
+    cases = [("exact.csv", 0, "false"), ("within.csv", 0.5e-6, "false"), ("short.csv", 2e-6, "true")]
+    _, results = client.run([
+        ("export_laps_csv", {"paths": ["route.gpx"], "object_kind": "route", "output_path": name,
+                             "lap_length": (route_m + shortfall) / 2, "lap_unit": "m"})
+        for name, shortfall, _ in cases
+    ])
+    for (name, _, expected), (err, res) in zip(cases, results, strict=True):
+        assert not err and res["published"]
+        assert [r["is_partial"] for r in rows(out / name)] == ["false", expected], name
 
 
 def test_laps_limit_enforced(work, monkeypatch):
