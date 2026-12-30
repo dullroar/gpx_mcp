@@ -7,10 +7,10 @@ Before changing this repository's structure, read [repo-template](https://github
 
 ## Standing rules
 
-1. **No private data in tracked files.** Do not put PII, secrets, keys, tokens, passwords, personal paths or private host names in a file that Git tracks, because the repository can become public and its history keeps deleted text. This includes memory, plans, docs, logs and examples. Use placeholders. Keep working files outside the repository (see `~/repo-work` below).
-2. **Start all work on a branch.** Do not commit to `main` directly, because a change reaches `main` only through a PR whose checks pass. This applies in a Git worktree too. A worktree does not replace a branch: create the branch first, or create the worktree with a new branch (`git worktree add -b <branch> <path>`).
-3. **Write documents in Simplified Technical English** (ASD-STE100), or close to it. Use short sentences, one idea in each, active voice, simple words and consistent terms. The readers are technical and worldwide. Many do not read English as a first language. This rule applies to all Markdown and other English text.
-4. **Do not push, publish or force-push** without authorization from the user, because other people can see a push and you cannot fully undo it. When the user says "PR it" or runs `/prit`, that is authorization to push the current branch, open a PR, merge it and delete the merged branch (see `docs/prit.md`). It does not cover other branches, force-push or a new remote.
+1. Keep PII, secrets, keys, tokens, passwords, personal paths and private host names out of tracked files. This includes memory, plans, docs, logs and examples. Git history retains deleted text. Use placeholders and keep working files outside the repository in `~/repo-work`.
+2. Start all work on a branch, including in a worktree. Create the branch first or use `git worktree add -b <branch> <path>`. Do not commit directly to `main`. Changes reach `main` only through a PR whose checks pass.
+3. Use Simplified Technical English (ASD-STE100), or close to it, for all Markdown and other English text. Write short sentences with one idea each. Use active voice, simple words and consistent terms.
+4. Get user authorization before you push, publish or force-push. When the user says "PR it" or runs `/prit`, that is authorization to push the current branch, open a PR, merge it and delete the merged branch (see `docs/prit.md`). It does not cover other branches, force-push or a new remote.
 5. User instructions come first. If sources conflict, use this order: user, this file, the named plan, `docs/`, `memory/`, code and tests, old notes.
 
 <!-- BEGIN SHARED IMPLEMENTATION RULE -->

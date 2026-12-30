@@ -5,12 +5,20 @@ Relative paths start in the home folder or the first configured root.
 Use `input_root` and `output_root` to narrow the folders for one call.
 Absolute paths must stay in the selected folders.
 Use `include_hidden` and `allow_hydration` only for intentional access.
-Set `allow_appdata_write` to write CSV files in AppData.
+Set `allow_appdata_write` to write CSV files in AppData outside temporary folders.
 These options default to false.
 
-Every tool takes typed input and rejects unknown fields. Paths must lie under the configured roots. A `paths` list takes exact files or a wildcard in the file name, for example `trail/td*.gpx`. One call handles a whole batch. Batch tools return one outcome per file, sorted by name. A file that fails does not stop the batch.
+Every tool takes typed input and rejects unknown fields. Paths must lie under the configured roots. A `paths` list takes exact files or wildcards in the file name, for example `trail/td*.gpx`.
 
-Defaults: `distance_unit` is `km`, `elevation_unit` is `m`. Rules and limits are in [backend-notes.md](./backend-notes.md).
+The default `distance_unit` is `km` except for `export_points_csv`, which uses `m`. The default `elevation_unit` is `m`.
+
+## Batches and CSV output
+
+The server resolves paths before it reads GPX data. A missing exact file, an unmatched pattern or more than 200 distinct files fails the call. The server removes duplicate paths and sorts the files by display name.
+
+Check the `files` list for individual results. After a parse error, the server continues with the next file. If the call exceeds its shared time, input byte or point limit, the server reports `limit_exceeded` for the current file and stops. Later files have no result. Split the batch and retry. See [defaults and limits](./backend-notes.md#defaults-and-limits).
+
+Use an existing folder and a file name ending in `.csv`. Set `overwrite=true` to replace an existing file. By default, a per-file error prevents publication. With `skip_failed=true`, the server can publish rows from successful files even if processing stopped early. Check `published`, `rows` and `files` before using the result.
 
 ## Error codes
 
@@ -20,11 +28,11 @@ Defaults: `distance_unit` is `km`, `elevation_unit` is `m`. Rules and limits are
 | `path_denied` | The path leaves the configured roots (also through a symlink). |
 | `not_found` | The file or output folder does not exist. |
 | `limit_exceeded` | A size, point, row, depth or time limit was reached. |
-| `conflict` | The output file exists and `overwrite` is false. |
+| `conflict` | The destination is a folder, or the output file exists and `overwrite` is false. |
 | `unsupported` | Wrong GPX version, DTD or entities, or a root element that is not `<gpx>`. |
 | `native_failure` | The XML or gpxpy could not parse the file. |
 
-A call-level error returns an MCP error that starts with the code. A per-file error appears as `{"ok": false, "error": {"code", "message"}}`.
+A call-level error returns an MCP error. For a per-file error, look for `ok=false`, `error.code` and `error.message`. The `validate_gpx` tool reports `status="invalid"` and puts the error code in `issues[0].category`.
 
 ## Core tools
 
@@ -64,7 +72,7 @@ Elapsed, moving, stopped and gap time. It reports counts of untimed, gap, non-po
 Two files, one object kind. Returns both sides, B minus A deltas and `comparability_notes`. Each path must name exactly one file.
 
 ### `export_laps_csv(paths, output_path, lap_length=1, lap_unit="km", object_kind="track", ...)`
-Fixed-distance laps inside each segment. Schema `laps.v1`. Lap length: 100 m to 100 km. The last lap has `is_partial=true`.
+Fixed-distance laps inside each segment. Schema `laps.v1`. Choose a lap length from 100 m to 100 km. Each segment starts at lap 0. Only a short final lap has `is_partial=true`. If the segment ends on a lap boundary, the last lap has `is_partial=false`.
 
 ## Examples
 
@@ -79,7 +87,7 @@ Headline: average, min and max route length and altitude across a folder.
 One spreadsheet row per route:
 
 ```json
-{"tool": "export_summary_csv", "paths": ["trip/day*.gpx"], "output_path": "reports/trip-summary.csv", "distance_unit": "mi", "elevation_unit": "ft"}
+{"tool": "export_summary_csv", "paths": ["trip/day*.gpx"], "object_kind": "route", "output_path": "reports/trip-summary.csv", "distance_unit": "mi", "elevation_unit": "ft"}
 ```
 
 A chart-ready elevation profile:

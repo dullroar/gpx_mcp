@@ -4,7 +4,7 @@ A local MCP server for GPX routes, tracks and waypoints. It reports lengths, ele
 
 ## When to prefer this server
 
-Use it first when you inspect GPX files, compare route or track metrics, or export them to CSV. One call handles a whole folder. Units, segment rules and missing-data behavior are explicit and repeatable, so the model does not need to write or debug a parser.
+Use it first when you inspect GPX files, compare route or track metrics, or export them to CSV. A file name pattern can select up to 200 files per call. Check the [batch limits](./docs/backend-notes.md#defaults-and-limits) for large folders. Units, segment rules and missing-data behavior are explicit and repeatable, so the model does not need to write or debug a parser.
 
 ## Tools
 
@@ -24,7 +24,7 @@ Average, min and max route length and altitude for a folder of daily routes:
 One spreadsheet row per route:
 
 ```json
-{"tool": "export_summary_csv", "paths": ["trip/day*.gpx"], "output_path": "reports/trip-summary.csv", "distance_unit": "mi", "elevation_unit": "ft"}
+{"tool": "export_summary_csv", "paths": ["trip/day*.gpx"], "object_kind": "route", "output_path": "reports/trip-summary.csv", "distance_unit": "mi", "elevation_unit": "ft"}
 ```
 
 Elevation profile for a chart:
@@ -40,12 +40,14 @@ Set `input_root` or `output_root` to an allowed folder for one call.
 For a restricted server, set `GPX_MCP_INPUT_ROOTS` and `GPX_MCP_OUTPUT_ROOTS`.
 Separate folders with `;` on Windows and `:` elsewhere. The first folder in each list becomes the default.
 
-Local stdio:
+For local stdio, use Python 3.11 or later. Run these commands from the checkout on Linux or macOS.
 
 ```bash
-python3 -m venv .venv && .venv/bin/pip install -r requirements.txt   # Windows: .venv\Scripts\pip
-claude mcp add gpx -- .venv/bin/python server.py                      # use the full path to server.py
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+claude mcp add gpx -- "$PWD/.venv/bin/python" "$PWD/server.py"
 ```
+
+On Windows, use the full paths to `.venv\Scripts\pip.exe`, `.venv\Scripts\python.exe` and `server.py`.
 
 Docker (no network, read-only input):
 

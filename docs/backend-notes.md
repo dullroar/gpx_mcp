@@ -60,9 +60,11 @@ All probes ran with gpxpy 1.6.2 on synthetic files and on a real 30-file trip fo
 | File size | 25 MiB each, 200 MiB per call |
 | Points | 200 000 per file, 1 000 000 per call |
 | XML depth and elements | 32 levels, 2 000 000 elements |
-| Output rows | 1 000 000 (laps: 100 000 per call) |
-| Wall time per call | 120 s (checked between files) |
+| CSV output | 200 MiB and 1 000 000 data rows (laps limited to 100 000 per call) |
+| Wall time per call | 120 s (checked before each input file) |
 | Concurrent calls | 1 |
+
+For a `paths` batch, the server counts input bytes before loading each file. It counts points, including waypoints, after loading the file. A shared time, byte or point limit can stop the batch early. The time check does not interrupt a file in progress. See [batches and CSV output](./tool-reference.md#batches-and-csv-output).
 
 ## CSV contract
 
