@@ -136,8 +136,9 @@ def export_points_csv(paths: Paths, output_path: OutPath, object_kind: Kind = "t
                       distance_unit: DUnit = "m", elevation_unit: EUnit = "m",
                       overwrite: bool = False, skip_failed: bool = False) -> dict[str, Any]:
     """Write every route/track point with coordinates, UTC time and distance from
-    segment start (schema points.v1). Coordinates are exported only by this tool,
-    the segment/profile tools and the waypoint tool."""
+    segment start (schema points.v1). Only export_points_csv and export_waypoints_csv
+    include individual coordinates (lat and lon). Segment and profile CSVs omit them.
+    Summaries report the extent."""
     return _run(tools.export_points_csv, paths, output_path, object_kind, distance_unit, elevation_unit,
                 overwrite, skip_failed)
 
@@ -207,8 +208,9 @@ def export_laps_csv(paths: Paths, output_path: OutPath,
                     lap_unit: DUnit = "km", elevation_unit: EUnit = "m", object_kind: Kind = "track",
                     overwrite: bool = False, skip_failed: bool = False) -> dict[str, Any]:
     """Fixed-distance laps inside each segment (schema laps.v1). Lap boundaries are
-    linearly interpolated within a segment only. The last lap is flagged
-    is_partial. Lap length must be 100 m to 100 km."""
+    linearly interpolated within a segment only. The final lap of each segment has
+    is_partial=true only if it is more than 0.000001 m shorter than the requested
+    length. A full final lap has is_partial=false. Lap length must be 100 m to 100 km."""
     return _run(tools.export_laps_csv, paths, output_path, lap_length, lap_unit, elevation_unit, object_kind,
                 overwrite, skip_failed)
 

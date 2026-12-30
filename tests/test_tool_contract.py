@@ -22,6 +22,17 @@ def test_discovery_matches_schema_snapshot(client):
     live = {t.name: t.input_schema for t in tools}
     assert live == snap, "tool schemas changed: review, then regenerate tests/schemas.json"
 
+    descriptions = {t.name: t.description for t in tools}
+    points = " ".join(descriptions["export_points_csv"].split())
+    assert "Only export_points_csv and export_waypoints_csv" in points
+    assert "individual coordinates (lat and lon)" in points
+    assert "Segment and profile CSVs omit them" in points
+
+    laps = " ".join(descriptions["export_laps_csv"].split())
+    assert "is_partial=true only if" in laps
+    assert "more than 0.000001 m shorter" in laps
+    assert "full final lap has is_partial=false" in laps
+
 
 def test_no_escape_hatch_parameters(client):
     tools, _ = client.run([])
