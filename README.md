@@ -56,6 +56,34 @@ docker build -t gpx-mcp .
 docker run --rm -i --network none -v "$PWD/gpx":/data:ro -v "$PWD/out":/out gpx-mcp
 ```
 
+## Build a local trip archive
+
+Register each server you need as a separate stdio entry in the same MCP client.
+Use the [GPX setup](#run-it) above and each project's launch instructions.
+The client coordinates the calls. Check each server's allowed roots before you
+pass a file to the next tool. A path relative to one root can point elsewhere
+on another server.
+
+Start with GPX tracks and files available offline in OneDrive. Download exports
+from Google Docs and Google Photos, or use local Google Takeout ZIP files.
+These servers work on local files. They do not sync cloud accounts.
+
+1. Use [archive_mcp](https://github.com/dullroar/archive_mcp) to inspect the ZIPs,
+   review the extraction plan and verify the extracted files.
+2. Use [metadata_mcp](https://github.com/dullroar/metadata_mcp) to check capture
+   times. Use [gpx_mcp](https://github.com/dullroar/gpx_mcp) to validate the tracks
+   and export a summary CSV. Check time zones before matching photos to a trip.
+3. Use [pandoc_mcp](https://github.com/dullroar/pandoc_mcp) to convert a DOCX
+   travel journal to Markdown, [vips_mcp](https://github.com/dullroar/vips_mcp)
+   to make photo thumbnails and [ffmpeg_mcp](https://github.com/dullroar/ffmpeg_mcp)
+   to extract video previews.
+4. Use [mbox_mcp](https://github.com/dullroar/mbox_mcp) to inspect a limited
+   set of Google Takeout mail and export selected trip messages locally.
+
+Keep originals and the extraction ledger. Write derivatives to a separate
+folder. Check the CSV headers, trip dates, preview dimensions and required
+metadata before sharing.
+
 ## Rule for consuming repositories
 
 Put this in the `AGENTS.md` of a project that works with GPX files:
