@@ -1,6 +1,6 @@
 # Agent contract
 
-This repository is `gpx_mcp`. It provides an MCP interface for local GPX analysis and CSV exports.
+This repository is `gpx_mcp`. It provides local GPX analysis, CSV exports and GPX geometry derivatives.
 
 Before changing this repository's structure, read [repo-template](https://github.com/dullroar/repo-template) and [ralph-looper](https://github.com/dullroar/ralph-looper). Account for their layout, plan format, indexes, worktrees, and validation commands.
 
@@ -52,7 +52,14 @@ Run the smallest check that proves your change. For any change to Markdown, memo
 
 ## Domain guidance
 
-`gpx_mcp` is an MCP server with root discovery and 12 bounded tools for GPX analysis and CSV export. Read [README.md](./README.md) for use and [docs/tool-reference.md](./docs/tool-reference.md) for each tool. Rules for code changes:
+Use `gpx.list_roots` to discover storage. The 13 domain tools include
+summaries, CSV exports and `gpx.write_gpx`. The private GPX 1.1 derivative
+contains coordinates. It drops names, styles and extensions. Standalone KML
+input supports Point and LineString. For KMZ, verify the extracted KML first.
+Check the derivative with `gpx.inspect_gpx` and `gpx.validate_gpx` under
+an input grant.
+
+Read [README.md](./README.md) for use and [docs/tool-reference.md](./docs/tool-reference.md) for each tool. Rules for code changes:
 
 - Add no raw XML query, no passthrough and no free-form option. Every tool input is typed and bounded.
 - Check all paths with `gpx_tools/paths.py` before any file access. Scan XML with `gpx_tools/loader.py` before parsing.
