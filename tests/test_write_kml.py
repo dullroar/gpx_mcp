@@ -212,9 +212,24 @@ def test_publish_race(work, monkeypatch):
 
 def test_link_denied(work):
     inp, out = work
-    (inp / "alias.gpx").symlink_to(inp / "track.gpx")
+    name = "alias.gpx"
+    try:
+        (inp / name).symlink_to(inp / "track.gpx")
+    except OSError as exc:
+        if getattr(exc, "winerror", None) != 1314:
+            raise
+        # Windows can deny file symlink creation. A real directory junction
+        # exercises the same link policy without requiring extra privileges.
+        from _winapi import CreateJunction
+
+        folder = inp / "album"
+        folder.mkdir()
+        (folder / "track.gpx").write_bytes((inp / "track.gpx").read_bytes())
+        CreateJunction(str(folder), str(inp / "alias"))
+        name = "alias/track.gpx"
+        assert (inp / name).samefile(folder / "track.gpx")
     with pytest.raises(GpxToolError, match=errors.PATH_DENIED):
-        tools.write_kml(["alias.gpx"], "bad.kml")
+        tools.write_kml([name], "bad.kml")
     assert not list(out.iterdir())
 
 
