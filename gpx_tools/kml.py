@@ -38,7 +38,7 @@ def serialize(source: loader.Loaded) -> bytes:
 
 
 def matches(source: loader.Loaded, checked: GPX) -> bool:
-    """The KML reader returns a single track with one segment for each line."""
+    """The KML reader creates one single-segment track per LineString."""
     def same_points(expected, actual):
         return len(expected) == len(actual) and all(
             (p.lon, p.lat, p.ele) == (q.longitude, q.latitude, q.elevation)
