@@ -75,6 +75,35 @@
   ],
   "type": "object"
  },
+ "capabilities": {
+  "properties": {
+   "contract_version": {
+    "const": 1,
+    "type": "integer"
+   },
+   "cursor": {
+    "default": null,
+    "maxLength": 4096,
+    "minLength": 1,
+    "type": "string"
+   },
+   "limit": {
+    "default": 20,
+    "maximum": 100,
+    "minimum": 1,
+    "type": "integer"
+   },
+   "tool": {
+    "default": null,
+    "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+    "type": "string"
+   }
+  },
+  "required": [
+   "contract_version"
+  ],
+  "type": "object"
+ },
  "compare_gpx": {
   "properties": {
    "allow_appdata_write": {

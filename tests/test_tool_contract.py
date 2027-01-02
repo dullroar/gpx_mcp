@@ -10,7 +10,7 @@ from gpx_tools.errors import GpxToolError
 EXPECTED = {
     "inspect_gpx", "validate_gpx", "summarize_gpx", "aggregate_gpx", "export_summary_csv", "export_points_csv",
     "export_waypoints_csv", "export_segment_csv", "export_elevation_profile", "summarize_timing", "compare_gpx",
-    "export_laps_csv", "write_gpx", "list_roots",
+    "export_laps_csv", "write_gpx", "list_roots", "capabilities",
 }
 BANNED = ("passthrough", "args", "argv", "command", "xpath", "xml", "options", "flags")
 
@@ -40,7 +40,12 @@ def test_no_escape_hatch_parameters(client):
         for p, spec in t.input_schema["properties"].items():
             assert not any(b in p.lower() for b in BANNED), (t.name, p)
             if spec.get("type") == "string" and p not in ("output_path", "path_a", "path_b"):
-                assert "enum" in spec, (t.name, p)
+                if t.name == "capabilities" and p == "tool":
+                    assert spec["pattern"] == "^[a-z][a-z0-9_-]{0,63}$"
+                elif t.name == "capabilities" and p == "cursor":
+                    assert (spec["minLength"], spec["maxLength"]) == (1, 4096)
+                else:
+                    assert "enum" in spec, (t.name, p)
 
 
 def test_round_trip_inspect(client):
