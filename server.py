@@ -56,6 +56,8 @@ class StrictMCPServer(MCPServer):
             allowed = set(tool.parameters.get("properties", {}))
             unknown = sorted(set(arguments or {}) - allowed)
             if unknown:
+                if name == "write_kml":
+                    raise ToolError(f"{errors.INVALID_INPUT}: unknown field")
                 raise ToolError(f"{errors.INVALID_INPUT}: unknown field(s): {', '.join(unknown)}")
         try:
             return await super().call_tool(name, arguments, context)
@@ -112,6 +114,17 @@ def write_gpx(paths: Paths, output_path: Annotated[str, Field(min_length=1, max_
     Pass the result to validate_gpx under a permitted input root.
     """
     return _run(tools.write_gpx, paths, output_path)
+
+
+@mcp.tool()
+@fs.scoped
+def write_kml(paths: Paths, output_path: Annotated[str, Field(min_length=1, max_length=limits.MAX_PATH_CHARS)]) -> dict[str, Any]:
+    """Write a new private KML 2.2 file from one local GPX file. Includes locations.
+    Each waypoint becomes a Point. Each route or track segment needs at least
+    two positions and becomes a LineString. Keeps optional elevations in metres.
+    Drops times, descriptive metadata and grouping. Checks geometry before publication.
+    """
+    return _run(tools.write_kml, paths, output_path)
 
 
 @mcp.tool()

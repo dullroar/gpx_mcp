@@ -60,11 +60,12 @@ def display_name(path: Path, root: Path) -> str:
     return path.relative_to(root).as_posix()
 
 
-def resolve_inputs(patterns: list[str]) -> list[tuple[Path, str]]:
+def resolve_inputs(patterns: list[str], *, offline_only: bool = False) -> list[tuple[Path, str]]:
     """Return (absolute path, display name) pairs in deterministic order.
 
     A pattern may use *, ? or [] in its last component only. Duplicates are
-    removed. The result is bounded by MAX_FILES_PER_CALL.
+    removed. The result is bounded by MAX_FILES_PER_CALL. In offline mode,
+    apply the scan policy to exact inputs too. This rejects links and placeholders.
     """
     if not patterns:
         raise GpxToolError(errors.INVALID_INPUT, "paths must not be empty")
@@ -98,7 +99,7 @@ def resolve_inputs(patterns: list[str]) -> list[tuple[Path, str]]:
             if not matched:
                 raise GpxToolError(errors.NOT_FOUND, f"no files match: {raw}")
         else:
-            resolved, root = _resolve(raw, roots)
+            resolved, root = _resolve(raw, roots, discover=offline_only)
             if not resolved.is_file():
                 raise GpxToolError(errors.NOT_FOUND, f"file not found: {raw}")
             parents.setdefault(resolved, root)

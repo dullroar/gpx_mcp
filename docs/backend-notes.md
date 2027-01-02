@@ -56,11 +56,12 @@ All probes ran with gpxpy 1.6.2 on synthetic files and on a real 30-file trip fo
 | `max_speed_mps` | 15 (range 1 to 100) |
 | `max_gap_s` | 600 (range 1 to 86400) |
 | Lap length | 1 km (range 100 m to 100 km) |
-| Files per call | Up to 200 for batches. `compare_gpx` takes two paths. `write_gpx` requires one resolved file. |
+| Files per call | Up to 200 for batches. `compare_gpx` takes two paths. `write_gpx` and `write_kml` each require one resolved file. |
 | File size | 25 MiB each, 200 MiB per call |
 | Points | 200 000 per file, 1 000 000 per call |
 | XML depth and elements | 32 levels, 2 000 000 elements |
 | [GPX derivative](./tool-reference.md#write-a-private-gpx-derivative) | 25 MiB after serialization to GPX 1.1. The server reads the staged file before publication. |
+| [KML derivative](./tool-reference.md#write-a-private-kml-derivative) | 25 MiB after serialization to KML 2.2. The standalone reader checks the staged file. The writer compares all positions, line boundaries and bytes before publication. |
 | CSV output | 200 MiB and 1 000 000 data rows (laps limited to 100 000 per call) |
 | Wall time per call | 120 s (checked before each input file) |
 | Concurrent calls | 1 |

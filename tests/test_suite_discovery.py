@@ -88,6 +88,7 @@ DISCOVERY = {
             "summarize_timing",
             "validate_gpx",
             "write_gpx",
+            "write_kml",
         ],
         "terminal": None,
         "expired": {
@@ -693,6 +694,50 @@ EXPECTED = {
         "native_only": None,
         "details": {},
     },
+    "write_kml": {
+        "tool": "write_kml",
+        "action": "convert",
+        "subject": "gpx.kml",
+        "meaning": "geometry_derivative",
+        "inputs": [
+            {
+                "many": True,
+                "glob": True,
+                "min_count": 1,
+                "max_resolved": 1,
+                "role": "source",
+                "field": "paths",
+                "kind": "file",
+                "required": True
+            }
+        ],
+        "outputs": [
+            {
+                "many": False,
+                "glob": False,
+                "min_count": 1,
+                "max_resolved": 1,
+                "role": "destination",
+                "field": "output_path",
+                "kind": "file",
+                "required": True
+            }
+        ],
+        "schema_digest": "c830d57f688c9a416e6af45158e886705da326024586672f51c9bd084a741f42",
+        "options": [],
+        "units": {},
+        "continuation": None,
+        "approval": "none",
+        "availability": "unknown",
+        "reason": "not_probed",
+        "effect": "write",
+        "private": True,
+        "probe": None,
+        "proofs": ["native_status", "artifact_receipt_if_written"],
+        "limits": {"request_bytes": 524288, "timeout_seconds": 3600},
+        "native_only": None,
+        "details": {}
+    },
     "capabilities": {
         "tool": "capabilities",
         "action": "discover",
@@ -876,6 +921,7 @@ def test_native_results_before_and_after_discovery(client, work):
         "export_elevation_profile": "profile.csv",
         "export_laps_csv": "laps.csv",
         "write_gpx": "copy.gpx",
+        "write_kml": "copy.kml",
     }
     assert {name for name, _ in reads} | writes.keys() == EXPECTED.keys() - {"capabilities"}
 
@@ -898,7 +944,7 @@ def test_native_results_before_and_after_discovery(client, work):
             filename = writes[name]
             for prefix, result in (("before-", left), ("after-", right)):
                 output = prefix + filename
-                expected_path = output if name == "write_gpx" else str(out / output)
+                expected_path = output if name in ("write_gpx", "write_kml") else str(out / output)
                 assert result.pop("output_path") == expected_path
             assert (out / ("before-" + filename)).read_bytes() == (out / ("after-" + filename)).read_bytes()
         assert left == right, name
