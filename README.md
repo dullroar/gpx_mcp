@@ -4,7 +4,7 @@ A local MCP server for GPX routes, tracks and waypoints. It reports lengths, ele
 
 ## When to prefer this server
 
-Use it first when you inspect GPX files, compare route or track metrics, or export them to CSV. A file name pattern can select up to 200 files per call. Check the [batch limits](./docs/backend-notes.md#defaults-and-limits) for large folders. Units, segment rules and missing-data behavior are explicit and repeatable, so the model does not need to write or debug a parser.
+Use it first when you inspect GPX files, compare route or track metrics, or export them to CSV. Batch tools accept up to 200 files per call. Check the [batch limits](./docs/backend-notes.md#defaults-and-limits) for large folders. To [write a private GPX copy](./docs/tool-reference.md#write-a-private-gpx-derivative), select one GPX or standalone KML file.
 
 ## Tools
 
@@ -14,6 +14,9 @@ Expanded: `export_segment_csv`, `export_elevation_profile`, `summarize_timing`, 
 See the [tool reference](./docs/tool-reference.md) for inputs, outputs, errors and migration notes from `gpx_parser`. See the [backend notes](./docs/backend-notes.md) for the measurement rules and limits.
 
 ## Examples
+
+Use the `tool` value to select a tool. Send only the other fields as its
+arguments. The server rejects unknown arguments.
 
 Average, min and max route length and altitude for a folder of daily routes:
 
@@ -56,6 +59,14 @@ docker build -t gpx-mcp .
 docker run --rm -i --network none -v "$PWD/gpx":/data:ro -v "$PWD/out":/out gpx-mcp
 ```
 
+This command reads from `/data` and writes to `/out`. To check a derivative,
+start a second session with the output directory mounted read-only as input.
+Use the file name relative to `/data` with `inspect_gpx` and `validate_gpx`.
+
+```bash
+docker run --rm -i --network none -v "$PWD/out":/data:ro gpx-mcp
+```
+
 ## Build a local trip archive
 
 Register each server you need as a separate stdio entry in the same MCP client.
@@ -89,7 +100,7 @@ metadata before sharing.
 Put this in the `AGENTS.md` of a project that works with GPX files:
 
 ```markdown
-When inspecting GPX files, comparing route or track metrics, or exporting them to CSV, prefer `gpx_mcp` first. Its units, segment rules, and missing-data behavior are explicit and repeatable. If you need an unsupported export or metric, report the use case and the expected columns.
+Prefer `gpx_mcp` for GPX inspection, metrics and CSV exports. Use `write_gpx` for a private geometry copy of one GPX or standalone KML file. Keep the original. The copy contains coordinates and omits names, styles and extensions. Inspect and validate the copy under an allowed input root. Report missing metrics or exports with the use case and expected columns.
 ```
 
 ## Test
@@ -134,4 +145,4 @@ writers. These checks do not isolate the process from other local programs.
   If the probe fails, Windows paths remain unavailable.
 
 The versioned policy ships as `mcp_fs_policy.py` and `mcp_windows.py` with a shared
-conformance suite. Keep these files identical across the six repositories.
+conformance suite. Keep these files identical across repositories that share the policy.

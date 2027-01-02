@@ -5,7 +5,7 @@ Relative paths start in the home folder or the first configured root.
 Use `input_root` and `output_root` to narrow the folders for one call.
 Absolute paths must stay in the selected folders.
 Use `include_hidden` and `allow_hydration` only for intentional access.
-Set `allow_appdata_write` to write CSV files in AppData outside temporary folders.
+Set `allow_appdata_write` to write CSV or GPX files in AppData outside temporary folders.
 These options default to false.
 
 Every tool takes typed input and rejects unknown fields. Paths must lie under the configured roots. A `paths` list takes exact files or wildcards in the file name, for example `trail/td*.gpx`.
@@ -28,8 +28,8 @@ Use an existing folder and a file name ending in `.csv`. Set `overwrite=true` to
 | `path_denied` | The path leaves the configured roots (also through a symlink). |
 | `not_found` | The file or output folder does not exist. |
 | `limit_exceeded` | A size, point, row, depth or time limit was reached. |
-| `conflict` | The destination is a folder, or the output file exists and `overwrite` is false. |
-| `unsupported` | Wrong GPX version, DTD or entities, or a root element that is not `<gpx>`. |
+| `conflict` | The destination is a folder or an existing file. CSV exports can replace a file with `overwrite=true`. A GPX derivative always needs a new name. |
+| `unsupported` | GPX input has the wrong version, a DTD, entities or a root other than `<gpx>`. A KML input can have an unsupported root or geometry. |
 | `native_failure` | The XML or gpxpy could not parse the file. |
 
 A call-level error returns an MCP error. For a per-file error, look for `ok=false`, `error.code` and `error.message`. The `validate_gpx` tool reports `status="invalid"` and puts the error code in `issues[0].category`.
@@ -49,7 +49,7 @@ Use this to summarize one hike, ride or planned route. Per object: segments, poi
 Use this to find average, min and max route length and altitude across files. `object_kind` is `route` or `track` and is required. The result states its denominators. It names the shortest and longest object.
 
 ### `export_summary_csv(paths, output_path, object_kind="both", ..., overwrite=false, skip_failed=false)`
-One row per route or track. Schema `summary.v1`. Without `skip_failed`, nothing is written when any file fails.
+One row per route or track. Schema `summary.v1`. The extent columns include minimum and maximum latitude and longitude. Treat these bounds as location data. Without `skip_failed`, nothing is written when any file fails.
 
 ### `export_points_csv(paths, output_path, object_kind="track", distance_unit="m", ...)`
 Every point with latitude, longitude, elevation, UTC time and distance from the segment start. Schema `points.v1`. Use it for a GIS import or a full profile. Only this CSV and the waypoint CSV contain individual coordinates. A private GPX derivative also contains locations. The summary tools give only the extent. The segment, profile and lap tools carry no coordinates.
@@ -72,11 +72,13 @@ Elapsed, moving, stopped and gap time. It reports counts of untimed, gap, non-po
 Two files, one object kind. Returns both sides, B minus A deltas and `comparability_notes`. Each path must name exactly one file.
 
 ### `export_laps_csv(paths, output_path, lap_length=1, lap_unit="km", object_kind="track", ...)`
-Fixed-distance laps inside each segment. Schema `laps.v1`. Choose a lap length from 100 m to 100 km. Each segment starts at lap 0. Only a short final lap has `is_partial=true`. If the segment ends on a lap boundary, the last lap has `is_partial=false`.
+Fixed-distance laps inside each segment. Schema `laps.v1`. Choose a lap length from 100 m to 100 km. Each segment starts at lap 0. The final lap has `is_partial=true` only if it is more than 0.000001 m shorter than the requested length. A full final lap has `is_partial=false`.
 
 ## Examples
 
-All paths below are synthetic. You can use `input_root` and `output_root` with each request.
+All paths below are synthetic. Use `tool` to select the tool and pass only
+the remaining fields as arguments. You can use `input_root` and `output_root`
+with each request.
 
 Headline: average, min and max route length and altitude across a folder.
 
@@ -126,13 +128,26 @@ Open an issue that states the task, one synthetic input, the tool you tried, and
 
 ## Write a private GPX derivative
 
-Call `write_gpx(paths=["trip.kml"], output_path="trip.gpx")` with one local
-GPX or KML file. Use Archive to extract and verify a KMZ member first.
-KML points become waypoints. Each LineString becomes one track. Network
-links, polygons and animated tracks are unsupported. No link is followed.
+Call `gpx.write_gpx` with a selection that resolves to one local GPX or
+standalone `.kml` file. Use an existing output folder and a new `.gpx` name.
+
+```json
+{"paths":["trip.kml"],"output_path":"copies/trip.gpx"}
+```
+
+For KMZ, use `archive.inspect_archive` and review every page of
+`archive.plan_extraction`. Use the same roots, selection and plan token for
+`archive.extract` and `archive.verify_extraction`. Pass the verified KML
+file to `gpx.write_gpx` under an allowed GPX input root.
+
+Inside a KML Placemark, a Point becomes a waypoint. A LineString with at
+least two positions becomes one track. Network links, polygons and animated
+tracks are unsupported. No link is followed.
 
 Keep the original. The new file has precise locations. It keeps GPX route
 and segment boundaries, elevation and UTC samples. Names, descriptions,
-styles and extensions are omitted. The tool checks the staged GPX before
-publication and refuses an existing destination. To inspect the derivative,
-use `validate_gpx` under an authorized input root.
+styles and extensions are omitted. The tool refuses an existing destination.
+`verified=true` means the staged GPX passed readback checks for valid
+coordinates, elevations, times and point counts. It does not guarantee an
+exact match of each value. Check the new file with `gpx.inspect_gpx` and
+`gpx.validate_gpx` under an authorized input root.
