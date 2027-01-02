@@ -10,7 +10,7 @@ from gpx_tools.errors import GpxToolError
 EXPECTED = {
     "inspect_gpx", "validate_gpx", "summarize_gpx", "aggregate_gpx", "export_summary_csv", "export_points_csv",
     "export_waypoints_csv", "export_segment_csv", "export_elevation_profile", "summarize_timing", "compare_gpx",
-    "export_laps_csv", "write_gpx", "list_roots", "capabilities",
+    "export_laps_csv", "write_gpx", "write_kml", "list_roots", "capabilities",
 }
 BANNED = ("passthrough", "args", "argv", "command", "xpath", "xml", "options", "flags")
 
@@ -21,6 +21,9 @@ def test_discovery_matches_schema_snapshot(client):
     snap = json.loads((Path(__file__).parent / "schemas.json").read_text())
     live = {t.name: t.input_schema for t in tools}
     assert live == snap, "tool schemas changed: review, then regenerate tests/schemas.json"
+    assert live["write_kml"] == live["write_gpx"]
+    outputs = {t.name: t.output_schema for t in tools}
+    assert outputs["write_kml"] == outputs["write_gpx"]
 
     descriptions = {t.name: t.description for t in tools}
     points = " ".join(descriptions["export_points_csv"].split())

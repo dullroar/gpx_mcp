@@ -6,10 +6,15 @@ does not stop the scan. A call budget stop sets scan_complete to false.
 from __future__ import annotations
 
 import bisect
+import tempfile
 import threading
 import time
+from contextlib import contextmanager
+from pathlib import Path
 
-from . import errors, limits, loader, measure, paths
+import mcp_fs_policy as fs
+
+from . import errors, kml, limits, loader, measure, paths
 from .csvout import cell, publish, safe_text
 from .errors import GpxToolError
 from .measure import ObjMetrics, conv, iso
@@ -535,13 +540,28 @@ def export_laps_csv(patterns, output_path, lap_length=1.0, lap_unit="km", elevat
     return _export(patterns, output_path, cols, rows_for, overwrite, skip_failed, "laps.v1")
 
 
+@contextmanager
+def _stage_geometry(output_path, output, payload, budget):
+    """Publish only after the caller has verified the private copy."""
+    suffix = output.suffix.lower()
+    if len(payload) > limits.MAX_FILE_BYTES:
+        raise GpxToolError(errors.LIMIT_EXCEEDED, f"{suffix[1:].upper()} derivative exceeds the input limit")
+    with tempfile.TemporaryDirectory(dir=output.parent) as temp:
+        stage = Path(temp) / ("geometry" + suffix)
+        stage.write_bytes(payload)
+        yield stage
+        budget.check()
+        if paths.resolve_output(output_path, suffix) != output:
+            raise GpxToolError(errors.PATH_DENIED, "Output changed")
+        try:
+            fs.publish(stage, output)
+        except FileExistsError:
+            raise GpxToolError(errors.CONFLICT, "Output already exists") from None
+
+
 def write_gpx(patterns, output_path):
     """Write only geometry, elevation and UTC samples. Verify the staged output."""
-    import tempfile
-    from pathlib import Path
-
     import gpxpy.gpx as gp
-    import mcp_fs_policy as fs
 
     output = paths.resolve_output(output_path, ".gpx")
     files = paths.resolve_inputs(patterns)
@@ -576,24 +596,50 @@ def write_gpx(patterns, output_path):
             data.waypoints = [gp.GPXWaypoint(w.lat, w.lon, w.ele, w.time) for w in original.waypoints]
         data.creator = "gpx_mcp"
         payload = data.to_xml(version="1.1").encode()
-        if len(payload) > limits.MAX_FILE_BYTES:
-            raise GpxToolError(errors.LIMIT_EXCEEDED, "GPX derivative exceeds the input limit")
-        with tempfile.TemporaryDirectory(dir=output.parent) as temp:
-            stage = Path(temp) / "geometry.gpx"
-            stage.write_bytes(payload)
+        with _stage_geometry(output_path, output, payload, budget) as stage:
             checked = loader.require_valid_coordinates(loader.load(stage))
             expected = [len(s.points) for t in data.tracks for s in t.segments]
             if (expected != [len(s) for t in checked.objects_of("track") for s in t.segments]
                     or [len(r.points) for r in data.routes] != [len(r.segments[0]) for r in checked.objects_of("route")]
                     or len(data.waypoints) != len(checked.waypoints) or checked.invalid_ele or checked.invalid_time):
                 raise GpxToolError(errors.NATIVE_FAILURE, "GPX readback mismatch")
-            budget.check()
-            if paths.resolve_output(output_path, ".gpx") != output:
-                raise GpxToolError(errors.PATH_DENIED, "Output changed")
-            try:
-                fs.publish(stage, output)
-            except FileExistsError:
-                raise GpxToolError(errors.CONFLICT, "Output already exists") from None
         return dict(output_path=output_path, resolved_count=resolved_count,
                     points=checked.point_count, waypoints=len(checked.waypoints),
                     segments=len(expected), bytes=len(payload), verified=True)
+
+
+def write_kml(patterns, output_path):
+    """Convert one local GPX file. Keep parser diagnostics and locations private."""
+    output = paths.resolve_output(output_path, ".kml")
+    try:
+        files = paths.resolve_inputs(patterns, offline_only=True)
+    except GpxToolError as exc:
+        if exc.code == errors.NOT_FOUND:
+            raise GpxToolError(exc.code, "GPX source not found") from None
+        raise
+    if len(files) != 1:
+        raise GpxToolError(errors.INVALID_INPUT, "Select one source")
+    path, _ = files[0]
+    if path.suffix.lower() != ".gpx":
+        raise GpxToolError(errors.UNSUPPORTED, "Select a GPX file")
+    if output.exists():
+        raise GpxToolError(errors.CONFLICT, "Select a new KML file")
+    with _SLOT:
+        budget = Budget()
+        budget.check(path.stat().st_size)
+        try:
+            original = loader.require_valid_coordinates(loader.load(path))
+        except GpxToolError as exc:
+            # The XML backend can include rejected values in the message.
+            raise GpxToolError(exc.code, "Cannot read GPX geometry") from None
+        budget.add_points(original.point_count + len(original.waypoints))
+        payload = kml.serialize(original)
+        with _stage_geometry(output_path, output, payload, budget) as stage:
+            checked = loader.kml_geometry(stage)
+            with stage.open("rb") as staged:
+                if not kml.matches(original, checked) or staged.read(len(payload) + 1) != payload:
+                    raise GpxToolError(errors.NATIVE_FAILURE, "KML readback mismatch")
+        return dict(output_path=output_path, resolved_count=len(files), bytes=len(payload),
+                    points=original.point_count, segments=len(checked.tracks),
+                    waypoints=len(checked.waypoints), verified=True,
+                    warnings=["times_omitted", "metadata_omitted", "grouping_omitted"])

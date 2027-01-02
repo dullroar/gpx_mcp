@@ -592,6 +592,50 @@ DESCRIPTORS = {
         "native_only": None,
         "details": {},
     },
+    "write_kml": {
+        "tool": "write_kml",
+        "action": "convert",
+        "subject": "gpx.kml",
+        "meaning": "geometry_derivative",
+        "inputs": [
+            {
+                "many": True,
+                "glob": True,
+                "min_count": 1,
+                "max_resolved": 1,
+                "role": "source",
+                "field": "paths",
+                "kind": "file",
+                "required": True
+            }
+        ],
+        "outputs": [
+            {
+                "many": False,
+                "glob": False,
+                "min_count": 1,
+                "max_resolved": 1,
+                "role": "destination",
+                "field": "output_path",
+                "kind": "file",
+                "required": True
+            }
+        ],
+        "schema_digest": "c830d57f688c9a416e6af45158e886705da326024586672f51c9bd084a741f42",
+        "options": [],
+        "units": {},
+        "continuation": None,
+        "approval": "none",
+        "availability": "unknown",
+        "reason": "not_probed",
+        "effect": "write",
+        "private": True,
+        "probe": None,
+        "proofs": ["native_status", "artifact_receipt_if_written"],
+        "limits": {"request_bytes": 524288, "timeout_seconds": 3600},
+        "native_only": None,
+        "details": {}
+    },
     "capabilities": {
         "tool": "capabilities",
         "action": "discover",
