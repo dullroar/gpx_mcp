@@ -1,6 +1,6 @@
 ---
 id: 01-discovery
-status: pending
+status: done
 depends_on: []
 touches:
   - plans/AGENTS.md
@@ -15,9 +15,9 @@ lane: none
 requirements: [R1]
 gate: python3 scripts/build_indexes.py && python3 scripts/check_context.py && python3 -m pytest -v tests/test_suite_discovery.py tests/test_tool_contract.py
 test_level: full
-claimed_by: ""
-claimed_at: ""
-evidence: "2027-01-02 UTC, e18e98e3936f52eeeae416f8edcfc25f777d0902. Gate exit 0. 38 tests, 0 skips. See Record."
+claimed_by: codex cli-default
+claimed_at: "2027-01-02T02:32:49Z"
+evidence: gate passed 2027-01-02 at tree ae89c2842cab (driver-verified)
 ---
 
 # Serve GPX discovery without changing old calls
