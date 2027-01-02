@@ -1,0 +1,138 @@
+{
+  "protocol": "2025-11-25",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "contract_version": {
+        "type": "integer",
+        "const": 1
+      },
+      "tool": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+        "default": null
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "default": 20
+      },
+      "cursor": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4096,
+        "default": null
+      }
+    },
+    "required": [
+      "contract_version"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "request": {
+    "contract_version": 1,
+    "tool": "capabilities",
+    "limit": 20
+  },
+  "response": {
+    "contract_version": 1,
+    "server": "gpx",
+    "status": "ok",
+    "operations": [
+      {
+        "tool": "capabilities",
+        "action": "discover",
+        "subject": "gpx.capabilities",
+        "meaning": "support",
+        "inputs": [],
+        "outputs": [],
+        "units": {},
+        "approval": "none",
+        "effect": "read",
+        "private": false,
+        "proofs": [
+          "native_status"
+        ],
+        "probe": null,
+        "limits": {
+          "request_bytes": 524288,
+          "timeout_seconds": 600
+        },
+        "native_only": "Use discovery outside workflow steps.",
+        "details": {},
+        "availability": "unknown",
+        "reason": "not_probed",
+        "schema_digest": "09b8186e10fc823c9fb3527e72afa3b68c203194d8c6da8b9b30a71c07066392",
+        "options": [
+          {
+            "field": "contract_version",
+            "type": "integer",
+            "required": true
+          },
+          {
+            "field": "tool",
+            "type": "string",
+            "required": false
+          },
+          {
+            "field": "limit",
+            "type": "integer",
+            "required": false
+          },
+          {
+            "field": "cursor",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "continuation": {
+          "field": "cursor",
+          "type": "string",
+          "next": "next_cursor",
+          "terminal": null,
+          "query": "same_selection"
+        }
+      }
+    ],
+    "next_cursor": null,
+    "warnings": []
+  },
+  "pagination": {
+    "request": {
+      "contract_version": 1,
+      "limit": 1
+    },
+    "order": [
+      "aggregate_gpx",
+      "capabilities",
+      "compare_gpx",
+      "export_elevation_profile",
+      "export_laps_csv",
+      "export_points_csv",
+      "export_segment_csv",
+      "export_summary_csv",
+      "export_waypoints_csv",
+      "inspect_gpx",
+      "list_roots",
+      "summarize_gpx",
+      "summarize_timing",
+      "validate_gpx",
+      "write_gpx"
+    ],
+    "terminal": null,
+    "expired": {
+      "contract_version": 1,
+      "server": "gpx",
+      "status": "error",
+      "operations": [],
+      "next_cursor": null,
+      "warnings": [
+        "stale_cursor"
+      ]
+    }
+  }
+}

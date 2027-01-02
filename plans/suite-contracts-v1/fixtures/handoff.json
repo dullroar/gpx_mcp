@@ -1,0 +1,49 @@
+{
+  "producer": {
+    "id": "make",
+    "server": "gpx",
+    "tool": "write_gpx",
+    "request": {
+      "contract_version": 1,
+      "options": {},
+      "inputs": {
+        "source": [
+          {
+            "path": "track.gpx"
+          }
+        ]
+      },
+      "outputs": {
+        "destination": {
+          "path": "copy.gpx"
+        }
+      }
+    }
+  },
+  "arguments": {
+    "paths": [
+      "track.gpx"
+    ],
+    "output_path": "copy.gpx"
+  },
+  "verified_file": "copy.gpx",
+  "consumer": {
+    "id": "check",
+    "server": "file_metadata",
+    "tool": "inspect_file",
+    "request": {
+      "contract_version": 1,
+      "options": {},
+      "inputs": {
+        "source": {
+          "$file": "make",
+          "path": "copy.gpx"
+        }
+      }
+    }
+  },
+  "consumer_arguments": {
+    "path": "copy.gpx"
+  },
+  "consumer_schema_digest": "481c48b094e338856d64211f86a7e4696fdd1a5f33744eedc6f435aeb389fb55"
+}
