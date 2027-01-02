@@ -52,12 +52,16 @@ Run the smallest check that proves your change. For any change to Markdown, memo
 
 ## Domain guidance
 
-Use `gpx.list_roots` to discover storage. The 13 domain tools include
-summaries, CSV exports and `gpx.write_gpx`. The private GPX 1.1 derivative
-contains coordinates. It drops names, styles and extensions. Standalone KML
-input supports Point and LineString. For KMZ, verify the extracted KML first.
-Check the derivative with `gpx.inspect_gpx` and `gpx.validate_gpx` under
-an input grant.
+Use `gpx.list_roots` to discover storage and `gpx.capabilities` to list
+operations. The 14 domain tools include summaries, CSV exports and two
+private geometry writers. Keep the originals. Both derivatives contain
+coordinates and omit names, styles and extensions. Use `gpx.write_gpx`
+for GPX 1.1 from GPX or standalone KML Points and LineStrings. For KMZ,
+verify the extracted KML first. Check GPX files with `gpx.inspect_gpx`
+and `gpx.validate_gpx` under an input grant. Use `gpx.write_kml` for a
+new standalone KML 2.2 file from one local GPX file. Each route or track
+segment needs at least two positions. Check `verified` and `warnings`.
+KML omits times and route or track grouping.
 
 Read [README.md](./README.md) for use and [docs/tool-reference.md](./docs/tool-reference.md) for each tool. Rules for code changes:
 

@@ -75,6 +75,35 @@
   ],
   "type": "object"
  },
+ "capabilities": {
+  "properties": {
+   "contract_version": {
+    "const": 1,
+    "type": "integer"
+   },
+   "cursor": {
+    "default": null,
+    "maxLength": 4096,
+    "minLength": 1,
+    "type": "string"
+   },
+   "limit": {
+    "default": 20,
+    "maximum": 100,
+    "minimum": 1,
+    "type": "integer"
+   },
+   "tool": {
+    "default": null,
+    "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+    "type": "string"
+   }
+  },
+  "required": [
+   "contract_version"
+  ],
+  "type": "object"
+ },
  "compare_gpx": {
   "properties": {
    "allow_appdata_write": {
@@ -968,6 +997,63 @@
   "type": "object"
  },
  "write_gpx": {
+  "properties": {
+   "allow_appdata_write": {
+    "default": false,
+    "type": "boolean"
+   },
+   "allow_hydration": {
+    "default": false,
+    "type": "boolean"
+   },
+   "include_hidden": {
+    "default": false,
+    "type": "boolean"
+   },
+   "input_root": {
+    "anyOf": [
+     {
+      "type": "string"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "default": null
+   },
+   "output_path": {
+    "maxLength": 1024,
+    "minLength": 1,
+    "type": "string"
+   },
+   "output_root": {
+    "anyOf": [
+     {
+      "type": "string"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "default": null
+   },
+   "paths": {
+    "description": "GPX file paths or file-name wildcards under the input roots.",
+    "items": {
+     "type": "string"
+    },
+    "maxItems": 200,
+    "minItems": 1,
+    "type": "array"
+   }
+  },
+  "required": [
+   "paths",
+   "output_path"
+  ],
+  "type": "object"
+ },
+ "write_kml": {
   "properties": {
    "allow_appdata_write": {
     "default": false,
