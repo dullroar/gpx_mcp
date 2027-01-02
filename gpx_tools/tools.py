@@ -1,7 +1,7 @@
 """Tool implementations. Each function validates, runs, and returns plain dicts.
 
-Batch tools return one outcome per input file in deterministic (sorted display
-name) order. A failed file never aborts the batch.
+Batch tools return outcomes in sorted display name order. A per-file error
+does not stop the scan. A call budget stop sets scan_complete to false.
 """
 from __future__ import annotations
 
@@ -19,6 +19,10 @@ SCHEMA = "gpx_mcp.v1"
 KINDS = ("route", "track", "both")
 
 
+class _BudgetExceeded(GpxToolError):
+    """Stop the whole scan. A per-file limit only fails that file."""
+
+
 class Budget:
     """Wall-clock, byte and point budget for one call."""
 
@@ -29,15 +33,15 @@ class Budget:
 
     def check(self, size: int = 0):
         if time.monotonic() - self.start > limits.MAX_CALL_SECONDS:
-            raise GpxToolError(errors.LIMIT_EXCEEDED, f"call exceeded {limits.MAX_CALL_SECONDS:.0f} s")
+            raise _BudgetExceeded(errors.LIMIT_EXCEEDED, f"call exceeded {limits.MAX_CALL_SECONDS:.0f} s")
         self.bytes += size
         if self.bytes > limits.MAX_TOTAL_BYTES:
-            raise GpxToolError(errors.LIMIT_EXCEEDED, "total input size limit reached")
+            raise _BudgetExceeded(errors.LIMIT_EXCEEDED, "total input size limit reached")
 
     def add_points(self, n: int):
         self.points += n
         if self.points > limits.MAX_POINTS_PER_CALL:
-            raise GpxToolError(errors.LIMIT_EXCEEDED, f"more than {limits.MAX_POINTS_PER_CALL} points in one call")
+            raise _BudgetExceeded(errors.LIMIT_EXCEEDED, f"more than {limits.MAX_POINTS_PER_CALL} points in one call")
 
 
 def _kind(kind: str, allow_both: bool = True) -> str:
@@ -46,11 +50,12 @@ def _kind(kind: str, allow_both: bool = True) -> str:
     return kind
 
 
-def _each(patterns: list[str], fn, *, strict_coords: bool = True):
-    """Run fn(loaded, display) on every file. Return the list of outcome dicts."""
+def _each(patterns: list[str], fn, *, strict_coords: bool = True) -> dict:
+    """Count the selection once. Keep outcomes up to and including a budget failure."""
     files = paths.resolve_inputs(patterns)
     budget = Budget()
     outcomes = []
+    result = {"resolved_count": len(files), "scan_complete": True, "files": outcomes}
     with _SLOT:
         for path, disp in files:
             try:
@@ -62,10 +67,10 @@ def _each(patterns: list[str], fn, *, strict_coords: bool = True):
                 outcomes.append({"file": disp, "ok": True, **fn(loaded, disp)})
             except GpxToolError as e:
                 outcomes.append({"file": disp, "ok": False, "error": e.as_dict()})
-                if e.code == errors.LIMIT_EXCEEDED and ("call exceeded" in e.message or "in one call" in e.message
-                                                        or "total input" in e.message):
-                    break  # the whole call budget is spent
-    return outcomes
+                if isinstance(e, _BudgetExceeded):
+                    result["scan_complete"] = False
+                    break
+    return result
 
 
 def _check_units(distance_unit: str, elevation_unit: str):
@@ -113,7 +118,7 @@ def inspect_gpx(patterns: list[str]) -> dict:
                          "segments": len(o.segments), "points": sum(len(s) for s in o.segments)}
                         for o in g.objects],
         }
-    return {"schema": SCHEMA, "files": _each(patterns, one, strict_coords=False)}
+    return {"schema": SCHEMA, **_each(patterns, one, strict_coords=False)}
 
 
 # ---- summarize -------------------------------------------------------------
@@ -126,7 +131,7 @@ def summarize_gpx(patterns, object_kind="both", distance_unit="km", elevation_un
     _kind(object_kind)
     _check_units(distance_unit, elevation_unit)
     return {"schema": SCHEMA, "distance_method": "WGS84 geodesic, per segment, horizontal",
-            "files": _each(patterns, lambda g, d: {
+            **_each(patterns, lambda g, d: {
                 "objects": [_obj_dict(m, distance_unit, elevation_unit) for m in _metrics(g, object_kind)],
                 "waypoints": len(g.waypoints)})}
 
@@ -143,9 +148,9 @@ def aggregate_gpx(patterns, object_kind, distance_unit="km", elevation_unit="m")
         collected.extend((disp, m) for m in ms)
         return {"objects": len(ms)}
 
-    files = _each(patterns, one)
+    batch = _each(patterns, one)
     n = len(collected)
-    res: dict = {"schema": SCHEMA, "object_kind": object_kind, "files": files,
+    res: dict = {"schema": SCHEMA, "object_kind": object_kind, **batch,
                  "aggregate": {
                      "object_count": n,
                      "denominators": {"distance": "objects (each object counts once)",
@@ -188,9 +193,9 @@ def _export(patterns, output_path, columns, rows_for, overwrite, skip_failed, sc
         row_sets[disp] = rows
         return {"rows": len(rows)}
 
-    outcomes = _each(patterns, one)
-    failed = [o for o in outcomes if not o["ok"]]
-    result = {"schema": SCHEMA, "csv_schema": schema_name, "columns": columns, "files": outcomes,
+    batch = _each(patterns, one)
+    failed = [o for o in batch["files"] if not o["ok"]]
+    result = {"schema": SCHEMA, "csv_schema": schema_name, "columns": columns, **batch,
               "output_path": str(out), "published": False, "rows": 0}
     if failed and not skip_failed:
         result["note"] = "nothing was written because at least one file failed; pass skip_failed=true to publish the rest"
@@ -285,6 +290,7 @@ def validate_gpx(patterns) -> dict:
     files = paths.resolve_inputs(patterns)
     budget = Budget()
     results = []
+    result = {"schema": SCHEMA, "resolved_count": len(files), "scan_complete": True, "files": results}
     with _SLOT:
         for path, disp in files:
             issues: list[dict] = []
@@ -295,8 +301,8 @@ def validate_gpx(patterns) -> dict:
             except GpxToolError as e:
                 results.append({"file": disp, "status": "invalid",
                                 "issues": [{"category": e.code, "severity": "error", "message": e.message}]})
-                if e.code == errors.LIMIT_EXCEEDED and ("call exceeded" in e.message or "in one call" in e.message
-                                                        or "total input" in e.message):
+                if isinstance(e, _BudgetExceeded):
+                    result["scan_complete"] = False
                     break
                 continue
             pts = [p for o in g.objects for s in o.segments for p in s]
@@ -324,7 +330,7 @@ def validate_gpx(patterns) -> dict:
             status = "invalid" if any(i["severity"] == "error" for i in issues) else (
                 "warnings" if any(i["severity"] == "warning" for i in issues) else "ok")
             results.append({"file": disp, "status": status, "gpx_version": g.version, "issues": issues})
-    return {"schema": SCHEMA, "files": results}
+    return result
 
 
 # ---- expanded --------------------------------------------------------------
@@ -414,7 +420,7 @@ def summarize_timing(patterns, object_kind="both", moving_threshold_mps=0.5, max
                        "rules": "A leg is excluded and counted as gap (dt > max_gap_s), non-positive dt, or outlier "
                                 "(speed > max_speed_mps). Remaining legs are moving if speed >= threshold, else stopped. "
                                 "Legs are never made across segments. Elapsed is last minus first valid UTC time."},
-            "files": _each(patterns, one)}
+            **_each(patterns, one)}
 
 
 def compare_gpx(path_a: str, path_b: str, object_kind="track", distance_unit="km", elevation_unit="m") -> dict:
@@ -424,10 +430,11 @@ def compare_gpx(path_a: str, path_b: str, object_kind="track", distance_unit="km
     b_files = paths.resolve_inputs([path_b])
     if len(a_files) != 1 or len(b_files) != 1:
         raise GpxToolError(errors.INVALID_INPUT, "path_a and path_b must each name exactly one file")
+    selected = (a_files[0], b_files[0])
     sides = []
     with _SLOT:
         budget = Budget()
-        for path, disp in (a_files[0], b_files[0]):
+        for path, disp in selected:
             budget.check(path.stat().st_size)
             g = loader.require_valid_coordinates(loader.load(path))
             budget.add_points(g.point_count)
@@ -466,7 +473,8 @@ def compare_gpx(path_a: str, path_b: str, object_kind="track", distance_unit="km
     for k in a:
         if k != "file" and isinstance(a[k], (int, float)) and isinstance(b[k], (int, float)):
             delta[k] = round(b[k] - a[k], 3)
-    return {"schema": SCHEMA, "object_kind": object_kind, "a": a, "b": b, "delta_b_minus_a": delta,
+    return {"schema": SCHEMA, "object_kind": object_kind, "resolved_count": len(selected),
+            "a": a, "b": b, "delta_b_minus_a": delta,
             "comparability_notes": notes}
 
 
@@ -537,7 +545,8 @@ def write_gpx(patterns, output_path):
 
     output = paths.resolve_output(output_path, ".gpx")
     files = paths.resolve_inputs(patterns)
-    if len(files) != 1:
+    resolved_count = len(files)
+    if resolved_count != 1:
         raise GpxToolError(errors.INVALID_INPUT, "Select one source")
     path, _ = files[0]
     if output.exists():
@@ -585,5 +594,6 @@ def write_gpx(patterns, output_path):
                 fs.publish(stage, output)
             except FileExistsError:
                 raise GpxToolError(errors.CONFLICT, "Output already exists") from None
-        return dict(output_path=output_path, points=checked.point_count, waypoints=len(checked.waypoints),
+        return dict(output_path=output_path, resolved_count=resolved_count,
+                    points=checked.point_count, waypoints=len(checked.waypoints),
                     segments=len(expected), bytes=len(payload), verified=True)
