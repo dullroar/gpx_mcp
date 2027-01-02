@@ -1,6 +1,6 @@
 ---
 id: 03-write-kml
-status: pending
+status: done
 depends_on: [02-handoff]
 touches:
   - AGENTS.md
@@ -23,9 +23,9 @@ lane: none
 requirements: [R4]
 gate: python3 -m pytest -v tests/test_write_kml.py tests/test_suite_discovery.py tests/test_tool_contract.py tests/test_workflows.py
 test_level: full
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex cli-default
+claimed_at: "2027-01-02T03:44:57Z"
+evidence: gate passed 2027-01-02 at tree def83c626218 (driver-verified)
 ---
 
 # Export verified KML from one GPX file
