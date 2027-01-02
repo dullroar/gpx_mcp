@@ -24,12 +24,15 @@ from importlib.metadata import version as package_version
 from typing import Annotated, Any, Literal
 
 from mcp.server import MCPServer
+from mcp.server.mcpserver import Context
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import Field, ValidationError
+from pydantic.json_schema import SkipJsonSchema
 
 import mcp_fs_policy as fs
-from gpx_tools import errors, limits, paths, tools
+from gpx_tools import errors, limits, paths, suite_advertise, tools
 from gpx_tools.errors import GpxToolError
+from gpx_tools.suite_descriptors import DESCRIPTORS
 
 Paths = Annotated[list[str], Field(min_length=1, max_length=limits.MAX_FILES_PER_CALL,
                                    description="GPX file paths or file-name wildcards under the input roots.")]
@@ -47,6 +50,9 @@ class StrictMCPServer(MCPServer):
     async def call_tool(self, name, arguments, context=None):
         tool = self._tool_manager.get_tool(name)
         if tool is not None:
+            # Validate before SDK coercion. Even an unknown key can hold a private path.
+            if name == "capabilities" and not suite_advertise.valid_request(arguments):
+                return tool.fn_metadata.convert_result(suite_advertise.error("gpx", "invalid_request"))
             allowed = set(tool.parameters.get("properties", {}))
             unknown = sorted(set(arguments or {}) - allowed)
             if unknown:
@@ -64,6 +70,24 @@ class StrictMCPServer(MCPServer):
 
 
 mcp = StrictMCPServer("gpx_mcp", version=package_version("mcp"))
+
+
+@mcp.tool()
+async def capabilities(
+    ctx: Context,
+    contract_version: Literal[1],
+    tool: Annotated[str, Field(pattern="^[a-z][a-z0-9_-]{0,63}$")] | SkipJsonSchema[None] = None,
+    limit: Annotated[int, Field(ge=1, le=100)] = 20,
+    cursor: Annotated[str, Field(min_length=1, max_length=4096)] | SkipJsonSchema[None] = None,
+) -> dict[str, Any]:
+    """List reviewed GPX operations. Discovery does not probe storage or grant access."""
+    query: dict[str, int | str] = {"contract_version": contract_version, "limit": limit}
+    if tool is not None:
+        query["tool"] = tool
+    if cursor is not None:
+        query["cursor"] = cursor
+    schemas = {t.name: (t.input_schema, t.output_schema) for t in await ctx.mcp_server.list_tools()}
+    return suite_advertise.page("gpx", DESCRIPTORS, schemas, ctx.protocol_version, query)
 
 
 @mcp.tool()
