@@ -1,6 +1,6 @@
 ---
 id: 02-handoff
-status: pending
+status: done
 depends_on: [01-discovery]
 touches:
   - gpx_tools/tools.py
@@ -9,9 +9,9 @@ lane: none
 requirements: [R2, R3]
 gate: python3 -m pytest -v tests/test_suite_handoff.py tests/test_workflows.py::test_write_gpx tests/test_workflows.py::test_kind_filter_does_not_mix tests/test_workflows.py::test_export_publishes_nothing_on_failure tests/test_tool_contract.py::test_batch_partial_failure_and_order
 test_level: full
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: codex cli-default
+claimed_at: "2027-01-02T03:36:33Z"
+evidence: gate passed 2027-01-02 at tree e27414cff300 (driver-verified)
 ---
 
 # Check private track and route geometry
